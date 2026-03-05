@@ -2,6 +2,7 @@ import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import { handleDemo } from "./routes/demo";
+import { handleSearchTargets, handleGetTarget, handleListTargets } from "./routes/targets";
 
 export function createServer() {
   const app = express();
@@ -18,6 +19,11 @@ export function createServer() {
   });
 
   app.get("/api/demo", handleDemo);
+
+  // Cell Surface Drug Target Database API routes
+  app.get("/api/targets/search", handleSearchTargets);
+  app.get("/api/targets", handleListTargets);
+  app.get("/api/targets/:geneId", handleGetTarget);
 
   return app;
 }

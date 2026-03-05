@@ -85,6 +85,39 @@ export default {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
       },
+      // Scientific data visualization colors
+      colors: {
+        // Expression levels gradient
+        expression: {
+          low: "#3b82f6", // Blue
+          "low-bg": "#dbeafe",
+          medium: "#f59e0b", // Amber
+          "medium-bg": "#fef3c7",
+          high: "#ef4444", // Red
+          "high-bg": "#fee2e2",
+        },
+        // Druggability scale
+        druggable: {
+          high: "#10b981", // Emerald
+          "high-bg": "#d1fae5",
+          medium: "#f59e0b", // Amber
+          "medium-bg": "#fef3c7",
+          low: "#6b7280", // Gray
+          "low-bg": "#f3f4f6",
+        },
+        // Statistical significance
+        significance: {
+          high: "#dc2626", // Red (p<0.001)
+          medium: "#f97316", // Orange (p<0.05)
+          low: "#9ca3af", // Gray (NS)
+        },
+        // Cancer relevance
+        cancerRel: {
+          high: "#7c3aed", // Violet
+          medium: "#06b6d4", // Cyan
+          low: "#64748b", // Slate
+        },
+      },
     },
   },
   plugins: [require("tailwindcss-animate")],
