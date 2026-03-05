@@ -13,25 +13,27 @@ export function useTargetSearch(params: TargetSearchParams & { enabled?: boolean
       queryParams.sortOrder,
     ],
     queryFn: async () => {
-      const searchParams = new URLSearchParams();
-      if (queryParams.query) searchParams.append("query", queryParams.query);
-      if (queryParams.page) searchParams.append("page", String(queryParams.page));
-      if (queryParams.limit) searchParams.append("limit", String(queryParams.limit));
-      if (queryParams.sortBy) searchParams.append("sortBy", queryParams.sortBy);
-      if (queryParams.sortOrder) searchParams.append("sortOrder", queryParams.sortOrder);
-      if (queryParams.minPriority !== undefined)
-        searchParams.append("minPriority", String(queryParams.minPriority));
-      if (queryParams.maxPriority !== undefined)
-        searchParams.append("maxPriority", String(queryParams.maxPriority));
+      try {
+        const searchParams = new URLSearchParams();
+        if (queryParams.query) searchParams.append("query", queryParams.query);
+        if (queryParams.page) searchParams.append("page", String(queryParams.page));
+        if (queryParams.limit) searchParams.append("limit", String(queryParams.limit));
+        if (queryParams.sortBy) searchParams.append("sortBy", queryParams.sortBy);
+        if (queryParams.sortOrder) searchParams.append("sortOrder", queryParams.sortOrder);
 
-      const res = await fetch(`/api/targets/search?${searchParams.toString()}`);
-      if (!res.ok) throw new Error("Failed to fetch targets");
-      return res.json() as Promise<SearchResponse>;
+        const res = await fetch(`/api/targets/search?${searchParams.toString()}`);
+        if (!res.ok) {
+          throw new Error(`API error: ${res.status}`);
+        }
+        return res.json() as Promise<SearchResponse>;
+      } catch (err) {
+        console.error("Search error:", err);
+        throw err;
+      }
     },
     enabled,
-    staleTime: 5 * 60 * 1000, // 5 minutes
-    gcTime: 10 * 60 * 1000, // 10 minutes
-    retry: 1, // Only retry once
-    throwOnError: false, // Don't throw errors, let component handle them
+    staleTime: 5 * 60 * 1000,
+    gcTime: 10 * 60 * 1000,
+    retry: 0,
   });
 }
