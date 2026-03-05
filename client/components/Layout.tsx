@@ -20,7 +20,6 @@ interface LayoutProps {
 
 export function Layout({ children }: LayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(true);
-  const [searchQuery, setSearchQuery] = useState("");
 
   const navItems = [
     { label: "Home", href: "/", icon: Home },
@@ -35,7 +34,6 @@ export function Layout({ children }: LayoutProps) {
       {/* Top Navigation Bar */}
       <header className="sticky top-0 z-40 border-b bg-background">
         <div className="flex h-16 items-center justify-between px-4 md:px-6">
-          {/* Left: Sidebar toggle + Logo */}
           <div className="flex items-center gap-4">
             <Button
               variant="ghost"
@@ -47,39 +45,16 @@ export function Layout({ children }: LayoutProps) {
             </Button>
 
             <Link to="/" className="flex items-center gap-2 font-bold text-lg">
-              <div className="rounded-lg bg-primary p-1.5">
-                <Beaker className="h-5 w-5 text-primary-foreground" />
-              </div>
+              <Beaker className="h-5 w-5" />
               <span className="hidden sm:inline">CellSurf</span>
             </Link>
           </div>
 
-          {/* Center: Quick search */}
-          <div className="hidden flex-1 max-w-md md:mx-8 md:block">
-            <Input
-              placeholder="Search genes, proteins..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="h-10"
-            />
-          </div>
-
-          {/* Right: Action buttons */}
           <div className="flex items-center gap-2">
             <Button variant="outline" size="sm" className="hidden sm:inline-flex">
               Sign In
             </Button>
           </div>
-        </div>
-
-        {/* Mobile search bar */}
-        <div className="border-t px-4 py-2 md:hidden">
-          <Input
-            placeholder="Search genes, proteins..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="h-10"
-          />
         </div>
       </header>
 
