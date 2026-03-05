@@ -96,7 +96,7 @@ const LayoutContent = ({ children }: LayoutProps) => {
           )}
         >
           <nav className="space-y-2 p-4">
-            {navItems.map((item) => (
+            {NAV_ITEMS.map((item) => (
               <Link
                 key={item.href}
                 to={item.href}
