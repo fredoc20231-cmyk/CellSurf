@@ -8,6 +8,10 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
 import TargetDetail from "./pages/TargetDetail";
+import Database from "./pages/Database";
+import Analysis from "./pages/Analysis";
+import Docs from "./pages/Docs";
+import Help from "./pages/Help";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -21,6 +25,10 @@ const App = () => (
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/targets/:geneId" element={<TargetDetail />} />
+          <Route path="/database" element={<Database />} />
+          <Route path="/analysis" element={<Analysis />} />
+          <Route path="/docs" element={<Docs />} />
+          <Route path="/help" element={<Help />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
