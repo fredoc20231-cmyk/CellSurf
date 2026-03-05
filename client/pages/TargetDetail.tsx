@@ -1,4 +1,3 @@
-import { memo, useMemo } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Layout } from "@/components/Layout";
 import { useTargetDetail } from "@/hooks/useTargetDetail";

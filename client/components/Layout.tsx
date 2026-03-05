@@ -1,4 +1,4 @@
-import { ReactNode, useState, memo, useCallback } from "react";
+import { ReactNode, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   Beaker,
@@ -18,21 +18,17 @@ interface LayoutProps {
   children: ReactNode;
 }
 
-const NAV_ITEMS = [
-  { label: "Home", href: "/", icon: Home },
-  { label: "Database", href: "/database", icon: Database },
-  { label: "Analysis", href: "/analysis", icon: BarChart3 },
-  { label: "Documentation", href: "/docs", icon: BookOpen },
-  { label: "Help", href: "/help", icon: HelpCircle },
-];
-
-const LayoutContent = ({ children }: LayoutProps) => {
+export function Layout({ children }: LayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
 
-  const toggleSidebar = useCallback(() => {
-    setSidebarOpen((prev) => !prev);
-  }, []);
+  const navItems = [
+    { label: "Home", href: "/", icon: Home },
+    { label: "Database", href: "/database", icon: Database },
+    { label: "Analysis", href: "/analysis", icon: BarChart3 },
+    { label: "Documentation", href: "/docs", icon: BookOpen },
+    { label: "Help", href: "/help", icon: HelpCircle },
+  ];
 
   return (
     <div className="min-h-screen bg-background">
@@ -44,7 +40,7 @@ const LayoutContent = ({ children }: LayoutProps) => {
             <Button
               variant="ghost"
               size="icon"
-              onClick={toggleSidebar}
+              onClick={() => setSidebarOpen(!sidebarOpen)}
               className="lg:hidden"
             >
               {sidebarOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -96,7 +92,7 @@ const LayoutContent = ({ children }: LayoutProps) => {
           )}
         >
           <nav className="space-y-2 p-4">
-            {NAV_ITEMS.map((item) => (
+            {navItems.map((item) => (
               <Link
                 key={item.href}
                 to={item.href}
@@ -133,7 +129,4 @@ const LayoutContent = ({ children }: LayoutProps) => {
       </div>
     </div>
   );
-};
-
-// Memoized Layout component
-export const Layout = memo(LayoutContent);
+}

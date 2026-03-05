@@ -1,4 +1,3 @@
-import { memo, useMemo } from "react";
 import { Target } from "@shared/api";
 import { Link } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
@@ -46,7 +45,7 @@ function getMembranEvidenceColor(evidence: string) {
   }
 }
 
-const TargetTableContent = ({ targets, isLoading, onRowClick }: TargetTableProps) => {
+export function TargetTable({ targets, isLoading, onRowClick }: TargetTableProps) {
   if (isLoading) {
     return (
       <div className="space-y-2">
@@ -119,7 +118,4 @@ const TargetTableContent = ({ targets, isLoading, onRowClick }: TargetTableProps
       </Table>
     </div>
   );
-};
-
-// Memoized TargetTable to prevent unnecessary re-renders
-export const TargetTable = memo(TargetTableContent);
+}

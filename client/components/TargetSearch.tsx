@@ -1,4 +1,4 @@
-import { useState, useCallback, memo } from "react";
+import { useState } from "react";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -26,34 +26,28 @@ interface TargetSearchProps {
   isLoading?: boolean;
 }
 
-const TargetSearchContent = ({
+export function TargetSearch({
   filters,
   onFiltersChange,
   resultCount,
   isLoading,
-}: TargetSearchProps) => {
+}: TargetSearchProps) {
   const [localQuery, setLocalQuery] = useState(filters.query);
 
-  const handleSearch = useCallback(() => {
+  const handleSearch = () => {
     onFiltersChange({ ...filters, query: localQuery });
-  }, [filters, localQuery, onFiltersChange]);
+  };
 
-  const handlePriorityTierChange = useCallback(
-    (tier: string) => {
-      const newTier = tier === "all" ? undefined : tier;
-      onFiltersChange({ ...filters, priorityTier: newTier });
-    },
-    [filters, onFiltersChange]
-  );
+  const handlePriorityTierChange = (tier: string) => {
+    const newTier = tier === "all" ? undefined : tier;
+    onFiltersChange({ ...filters, priorityTier: newTier });
+  };
 
-  const handleSortChange = useCallback(
-    (value: "priority" | "name") => {
-      onFiltersChange({ ...filters, sortBy: value });
-    },
-    [filters, onFiltersChange]
-  );
+  const handleSortChange = (value: "priority" | "name") => {
+    onFiltersChange({ ...filters, sortBy: value });
+  };
 
-  const clearFilters = useCallback(() => {
+  const clearFilters = () => {
     setLocalQuery("");
     onFiltersChange({
       query: "",
@@ -61,7 +55,7 @@ const TargetSearchContent = ({
       sortBy: "priority",
       sortOrder: "desc",
     });
-  }, [onFiltersChange]);
+  };
 
   const hasActiveFilters = filters.query || filters.priorityTier;
 
@@ -167,7 +161,4 @@ const TargetSearchContent = ({
       )}
     </div>
   );
-};
-
-// Memoized TargetSearch component
-export const TargetSearch = memo(TargetSearchContent);
+}
