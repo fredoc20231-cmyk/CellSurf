@@ -23,7 +23,6 @@ export default function Index() {
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState("");
   const [results, setResults] = useState<typeof TARGETS>([]);
-  const [isSearching, setIsSearching] = useState(false);
   const [showResults, setShowResults] = useState(false);
 
   const handleSearch = () => {
@@ -33,18 +32,14 @@ export default function Index() {
       return;
     }
 
-    setIsSearching(true);
-    // Simulate quick search
-    setTimeout(() => {
-      const filtered = TARGETS.filter(
-        (t) =>
-          t.gene.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          t.name.toLowerCase().includes(searchQuery.toLowerCase())
-      );
-      setResults(filtered);
-      setShowResults(true);
-      setIsSearching(false);
-    }, 300);
+    // Instant filtering - no timeout
+    const filtered = TARGETS.filter(
+      (t) =>
+        t.gene.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        t.name.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+    setResults(filtered);
+    setShowResults(true);
   };
 
   const handleTargetClick = (gene: string) => {
@@ -97,9 +92,7 @@ export default function Index() {
                       className="pl-10"
                     />
                   </div>
-                  <Button onClick={handleSearch} disabled={isSearching}>
-                    {isSearching ? "Searching..." : "Search"}
-                  </Button>
+                  <Button onClick={handleSearch}>Search</Button>
                 </div>
               </div>
             </div>
