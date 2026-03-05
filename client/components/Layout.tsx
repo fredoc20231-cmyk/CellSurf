@@ -58,11 +58,11 @@ export function Layout({ children }: LayoutProps) {
         </div>
       </header>
 
-      <div className="flex">
+      <div className="flex flex-1">
         {/* Sidebar */}
         <aside
           className={cn(
-            "fixed bottom-0 left-0 top-16 z-30 w-64 overflow-y-auto border-r bg-sidebar transition-transform lg:relative lg:translate-x-0",
+            "fixed inset-y-16 left-0 z-30 w-64 overflow-y-auto border-r bg-sidebar transition-transform duration-200 md:static md:inset-auto md:translate-x-0",
             sidebarOpen ? "translate-x-0" : "-translate-x-full"
           )}
         >
@@ -71,13 +71,15 @@ export function Layout({ children }: LayoutProps) {
               <Link
                 key={item.href}
                 to={item.href}
-                className="group flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors hover:bg-sidebar-accent"
+                className="block group rounded-lg px-3 py-2 text-sm transition-colors hover:bg-sidebar-accent"
                 onClick={() => setSidebarOpen(false)}
               >
-                <item.icon className="h-5 w-5 transition-colors group-hover:text-sidebar-primary" />
-                <span className="transition-colors group-hover:text-sidebar-primary">
-                  {item.label}
-                </span>
+                <div className="flex items-center gap-3">
+                  <item.icon className="h-5 w-5 transition-colors group-hover:text-sidebar-primary" />
+                  <span className="transition-colors group-hover:text-sidebar-primary">
+                    {item.label}
+                  </span>
+                </div>
               </Link>
             ))}
           </nav>
@@ -97,8 +99,16 @@ export function Layout({ children }: LayoutProps) {
           </div>
         </aside>
 
+        {/* Overlay for mobile */}
+        {sidebarOpen && (
+          <div
+            className="fixed inset-0 z-20 bg-black/50 md:hidden"
+            onClick={() => setSidebarOpen(false)}
+          />
+        )}
+
         {/* Main content */}
-        <main className="w-full flex-1 lg:translate-x-0">
+        <main className="w-full flex-1">
           {children}
         </main>
       </div>
