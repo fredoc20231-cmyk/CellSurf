@@ -1,6 +1,6 @@
 import { Layout } from "@/components/Layout";
 import { Button } from "@/components/ui/button";
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { Beaker } from "lucide-react";
 
 interface PlaceholderProps {
@@ -10,6 +10,8 @@ interface PlaceholderProps {
 }
 
 export function Placeholder({ title, description, icon }: PlaceholderProps) {
+  const navigate = useNavigate();
+
   return (
     <Layout>
       <div className="min-h-screen flex flex-col items-center justify-center px-4 py-16">
@@ -25,12 +27,10 @@ export function Placeholder({ title, description, icon }: PlaceholderProps) {
             This feature is coming soon. Continue prompting to help us build this section!
           </p>
 
-          <Link to="/">
-            <Button>
-              <Beaker className="mr-2 h-4 w-4" />
-              Back to Home
-            </Button>
-          </Link>
+          <Button onClick={() => navigate("/")}>
+            <Beaker className="mr-2 h-4 w-4" />
+            Back to Home
+          </Button>
         </div>
       </div>
     </Layout>

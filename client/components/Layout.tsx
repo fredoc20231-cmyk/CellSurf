@@ -11,7 +11,6 @@ import {
   BarChart3,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
 interface LayoutProps {
@@ -62,8 +61,9 @@ export function Layout({ children }: LayoutProps) {
         {/* Sidebar */}
         <aside
           className={cn(
-            "fixed inset-y-16 left-0 z-30 w-64 overflow-y-auto border-r bg-sidebar transition-transform duration-200 md:static md:inset-auto md:translate-x-0",
-            sidebarOpen ? "translate-x-0" : "-translate-x-full"
+            "w-64 border-r bg-sidebar overflow-y-auto transition-all duration-200",
+            "fixed md:static inset-y-16 left-0 z-40",
+            sidebarOpen ? "translate-x-0 md:translate-x-0" : "-translate-x-full md:translate-x-0"
           )}
         >
           <nav className="space-y-2 p-4">
@@ -71,7 +71,7 @@ export function Layout({ children }: LayoutProps) {
               <Link
                 key={item.href}
                 to={item.href}
-                className="block group rounded-lg px-3 py-2 text-sm transition-colors hover:bg-sidebar-accent"
+                className="block group rounded-lg px-3 py-2 text-sm transition-colors hover:bg-sidebar-accent active:bg-sidebar-accent"
                 onClick={() => setSidebarOpen(false)}
               >
                 <div className="flex items-center gap-3">
@@ -99,10 +99,10 @@ export function Layout({ children }: LayoutProps) {
           </div>
         </aside>
 
-        {/* Overlay for mobile */}
+        {/* Overlay - only shows on mobile when sidebar is open */}
         {sidebarOpen && (
           <div
-            className="fixed inset-0 z-20 bg-black/50 md:hidden"
+            className="fixed inset-0 z-30 bg-black/50 md:hidden"
             onClick={() => setSidebarOpen(false)}
           />
         )}
