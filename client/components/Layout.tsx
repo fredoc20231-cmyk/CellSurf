@@ -1,4 +1,4 @@
-import { ReactNode, useState } from "react";
+import { ReactNode, useState, memo, useCallback } from "react";
 import { Link } from "react-router-dom";
 import {
   Beaker,
@@ -18,17 +18,21 @@ interface LayoutProps {
   children: ReactNode;
 }
 
-export function Layout({ children }: LayoutProps) {
+const NAV_ITEMS = [
+  { label: "Home", href: "/", icon: Home },
+  { label: "Database", href: "/database", icon: Database },
+  { label: "Analysis", href: "/analysis", icon: BarChart3 },
+  { label: "Documentation", href: "/docs", icon: BookOpen },
+  { label: "Help", href: "/help", icon: HelpCircle },
+];
+
+const LayoutContent = ({ children }: LayoutProps) => {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
 
-  const navItems = [
-    { label: "Home", href: "/", icon: Home },
-    { label: "Database", href: "/database", icon: Database },
-    { label: "Analysis", href: "/analysis", icon: BarChart3 },
-    { label: "Documentation", href: "/docs", icon: BookOpen },
-    { label: "Help", href: "/help", icon: HelpCircle },
-  ];
+  const toggleSidebar = useCallback(() => {
+    setSidebarOpen((prev) => !prev);
+  }, []);
 
   return (
     <div className="min-h-screen bg-background">
@@ -40,7 +44,7 @@ export function Layout({ children }: LayoutProps) {
             <Button
               variant="ghost"
               size="icon"
-              onClick={() => setSidebarOpen(!sidebarOpen)}
+              onClick={toggleSidebar}
               className="lg:hidden"
             >
               {sidebarOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -129,4 +133,7 @@ export function Layout({ children }: LayoutProps) {
       </div>
     </div>
   );
-}
+};
+
+// Memoized Layout component
+export const Layout = memo(LayoutContent);

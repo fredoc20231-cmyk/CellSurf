@@ -5,7 +5,13 @@ export function useTargetSearch(params: TargetSearchParams & { enabled?: boolean
   const { enabled = true, ...queryParams } = params;
 
   return useQuery({
-    queryKey: ["targets-search", queryParams],
+    queryKey: [
+      "targets-search",
+      queryParams.query,
+      queryParams.page,
+      queryParams.sortBy,
+      queryParams.sortOrder,
+    ],
     queryFn: async () => {
       const searchParams = new URLSearchParams();
       if (queryParams.query) searchParams.append("query", queryParams.query);
@@ -25,5 +31,7 @@ export function useTargetSearch(params: TargetSearchParams & { enabled?: boolean
     enabled,
     staleTime: 5 * 60 * 1000, // 5 minutes
     gcTime: 10 * 60 * 1000, // 10 minutes
+    retry: 1, // Only retry once
+    throwOnError: false, // Don't throw errors, let component handle them
   });
 }
