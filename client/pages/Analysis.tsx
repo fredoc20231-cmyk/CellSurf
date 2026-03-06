@@ -15,7 +15,14 @@ export default function Analysis() {
   const { data, isLoading } = useQuery({
     queryKey: ["targets-analysis"],
     queryFn: async () => {
-      const res = await fetch("/api/targets?limit=20");
+      const params = new URLSearchParams({
+        query: "",
+        page: "1",
+        limit: "50",
+        sortBy: "priority",
+        sortOrder: "desc",
+      });
+      const res = await fetch(`/api/targets/search?${params.toString()}`);
       if (!res.ok) throw new Error("Failed to fetch targets");
       return res.json() as Promise<SearchResponse>;
     },
