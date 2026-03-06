@@ -1,4 +1,4 @@
-import { ReactNode, useState } from "react";
+import { ReactNode, useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import {
   Beaker,
@@ -9,6 +9,9 @@ import {
   BookOpen,
   HelpCircle,
   BarChart3,
+  RefreshCw,
+  CheckCircle,
+  Clock,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -19,6 +22,9 @@ interface LayoutProps {
 
 export function Layout({ children }: LayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+  const [refreshStatus, setRefreshStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
 
   const navItems = [
     { label: "Home", href: "/", icon: Home },
@@ -27,6 +33,47 @@ export function Layout({ children }: LayoutProps) {
     { label: "Documentation", href: "/docs", icon: BookOpen },
     { label: "Help", href: "/help", icon: HelpCircle },
   ];
+
+  // Load last update time from localStorage
+  useEffect(() => {
+    const stored = localStorage.getItem("lastDataRefresh");
+    if (stored) {
+      setLastUpdated(new Date(stored));
+    }
+  }, []);
+
+  // Handle data refresh
+  const handleRefreshData = async () => {
+    setRefreshStatus("loading");
+    setIsRefreshing(true);
+
+    try {
+      const response = await fetch("/api/refresh-data", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ genes: [] }),
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setLastUpdated(new Date());
+        localStorage.setItem("lastDataRefresh", new Date().toISOString());
+        setRefreshStatus("success");
+
+        // Reset status after 2 seconds
+        setTimeout(() => setRefreshStatus("idle"), 2000);
+      } else {
+        setRefreshStatus("error");
+        setTimeout(() => setRefreshStatus("idle"), 2000);
+      }
+    } catch (error) {
+      console.error("Refresh error:", error);
+      setRefreshStatus("error");
+      setTimeout(() => setRefreshStatus("idle"), 2000);
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -50,6 +97,36 @@ export function Layout({ children }: LayoutProps) {
           </div>
 
           <div className="flex items-center gap-2">
+            {/* Live Status Indicator */}
+            <div className="hidden md:flex items-center gap-2 px-3 py-1 rounded-full bg-green-50 dark:bg-green-950 border border-green-200 dark:border-green-800">
+              <CheckCircle className="h-3 w-3 text-green-600" />
+              <span className="text-xs text-green-700 dark:text-green-300">Live Data</span>
+            </div>
+
+            {/* Refresh Button */}
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleRefreshData}
+              disabled={isRefreshing}
+              className={cn(
+                "gap-2",
+                refreshStatus === "success" && "bg-green-50 border-green-300",
+                refreshStatus === "error" && "bg-red-50 border-red-300"
+              )}
+            >
+              <RefreshCw className={cn("h-4 w-4", isRefreshing && "animate-spin")} />
+              <span className="hidden sm:inline">Refresh Public Data</span>
+            </Button>
+
+            {/* Last Updated Indicator */}
+            {lastUpdated && (
+              <div className="hidden lg:flex items-center gap-1 text-xs text-muted-foreground px-2">
+                <Clock className="h-3 w-3" />
+                <span>{lastUpdated.toLocaleTimeString()}</span>
+              </div>
+            )}
+
             <Button variant="outline" size="sm" className="hidden sm:inline-flex">
               Sign In
             </Button>

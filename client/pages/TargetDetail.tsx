@@ -1,15 +1,28 @@
+import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Layout } from "@/components/Layout";
 import { useTargetDetail } from "@/hooks/useTargetDetail";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowLeft, ExternalLink } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { ArrowLeft, ExternalLink, Sparkles, AlertCircle, CheckCircle2 } from "lucide-react";
 
 export default function TargetDetail() {
   const { geneId } = useParams<{ geneId: string }>();
   const navigate = useNavigate();
   const { data: response, isLoading, error } = useTargetDetail(geneId);
+
+  // Fetch AI synthesis
+  const { data: synthesisData, isLoading: isSynthesisLoading } = useQuery({
+    queryKey: ["target-synthesis", geneId],
+    queryFn: async () => {
+      const res = await fetch(`/api/targets/${geneId}/synthesis`);
+      if (!res.ok) throw new Error("Failed to fetch synthesis");
+      return res.json();
+    },
+    enabled: !!geneId,
+  });
 
   if (!geneId) {
     return (
@@ -244,6 +257,93 @@ export default function TargetDetail() {
                 </div>
               </CardContent>
             </Card>
+
+            {/* AI Synthesis */}
+            {isSynthesisLoading ? (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Sparkles className="h-5 w-5" />
+                    AI-Powered Insights
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-3">
+                    <div className="h-4 w-full animate-pulse rounded bg-muted" />
+                    <div className="h-4 w-5/6 animate-pulse rounded bg-muted" />
+                  </div>
+                </CardContent>
+              </Card>
+            ) : synthesisData?.synthesis ? (
+              <Card className="border-blue-200 dark:border-blue-800 bg-blue-50/50 dark:bg-blue-950/30">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Sparkles className="h-5 w-5 text-blue-600" />
+                    AI-Powered Insights
+                  </CardTitle>
+                  <p className="text-xs text-muted-foreground mt-2">
+                    Powered by Gemini AI synthesis of UniProt and expression data
+                  </p>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div>
+                    <p className="text-sm font-semibold mb-2">Scientific Summary</p>
+                    <p className="text-sm text-muted-foreground">{synthesisData.synthesis.summary}</p>
+                  </div>
+
+                  <div>
+                    <p className="text-sm font-semibold mb-2">Drug Target Potential</p>
+                    <Badge
+                      className={
+                        synthesisData.synthesis.drugTargetPotential === "High"
+                          ? "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-200"
+                          : "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200"
+                      }
+                    >
+                      {synthesisData.synthesis.drugTargetPotential}
+                    </Badge>
+                  </div>
+
+                  <div>
+                    <p className="text-sm font-semibold mb-2">Clinical Relevance</p>
+                    <div className="space-y-1">
+                      {synthesisData.synthesis.clinicalRelevance.map((item: string, idx: number) => (
+                        <div key={idx} className="flex items-start gap-2 text-sm">
+                          <CheckCircle2 className="h-4 w-4 text-green-600 mt-0.5 flex-shrink-0" />
+                          <span>{item}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div>
+                    <p className="text-sm font-semibold mb-2">Recommendations</p>
+                    <div className="space-y-1">
+                      {synthesisData.synthesis.recommendations.map((item: string, idx: number) => (
+                        <div key={idx} className="flex items-start gap-2 text-sm">
+                          <Sparkles className="h-4 w-4 text-blue-600 mt-0.5 flex-shrink-0" />
+                          <span>{item}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {synthesisData.synthesis.warnings && synthesisData.synthesis.warnings.length > 0 && (
+                    <div>
+                      <p className="text-sm font-semibold mb-2">Cautions</p>
+                      <div className="space-y-1">
+                        {synthesisData.synthesis.warnings.map((item: string, idx: number) => (
+                          <div key={idx} className="flex items-start gap-2 text-sm">
+                            <AlertCircle className="h-4 w-4 text-amber-600 mt-0.5 flex-shrink-0" />
+                            <span>{item}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            ) : null}
           </div>
         )}
       </div>

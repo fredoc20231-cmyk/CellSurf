@@ -3,6 +3,7 @@ import express from "express";
 import cors from "cors";
 import { handleDemo } from "./routes/demo";
 import { handleSearchTargets, handleGetTarget, handleListTargets } from "./routes/targets";
+import { handleRefreshData, handleGetSynthesis, handleGetExpressionProfile } from "./routes/live-data";
 
 export function createServer() {
   const app = express();
@@ -24,6 +25,11 @@ export function createServer() {
   app.get("/api/targets/search", handleSearchTargets);
   app.get("/api/targets", handleListTargets);
   app.get("/api/targets/:geneId", handleGetTarget);
+
+  // Live Data Integration Routes
+  app.post("/api/refresh-data", handleRefreshData);
+  app.get("/api/targets/:geneId/synthesis", handleGetSynthesis);
+  app.get("/api/targets/:geneId/expression", handleGetExpressionProfile);
 
   return app;
 }

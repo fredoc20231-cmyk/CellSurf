@@ -2,7 +2,7 @@ import { RequestHandler } from "express";
 import { SearchResponse, Target, TargetDetailResponse, TargetDetail } from "@shared/api";
 
 // Real cell surface proteome database - Verified UniProt entries with scientific data
-const SURFACE_PROTEINS: Target[] = [
+export const SURFACE_PROTEINS: Target[] = [
   {
     id: "MUC16",
     gene: "MUC16",
