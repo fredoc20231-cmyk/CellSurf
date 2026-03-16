@@ -7,16 +7,41 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Search, ArrowRight, Zap } from "lucide-react";
 
-// Minimal featured targets - no API calls
+// Featured targets - from verified OVCA surfaceome research (33 total proteins)
 const TARGETS = [
-  { id: 1, gene: "MUC16", name: "Mucin-16 (CA-125)", priority: 9.2 },
-  { id: 2, gene: "FOLR1", name: "Folate Receptor Alpha", priority: 8.9 },
-  { id: 3, gene: "EPCAM", name: "Epithelial Cell Adhesion Molecule", priority: 8.7 },
-  { id: 4, gene: "MSLN", name: "Mesothelin", priority: 8.6 },
-  { id: 5, gene: "CD44", name: "CD44 antigen", priority: 8.5 },
-  { id: 6, gene: "ERBB2", name: "HER2 Receptor", priority: 8.3 },
-  { id: 7, gene: "CLDN3", name: "Claudin-3", priority: 8.2 },
-  { id: 8, gene: "CLDN4", name: "Claudin-4", priority: 8.1 },
+  { id: 1, gene: "MUC16", name: "CA-125 / Mucin-16", priority: 8.15 },
+  { id: 2, gene: "FOLR1", name: "Folate receptor alpha", priority: 7.57 },
+  { id: 3, gene: "VTCN1", name: "B7-H4 / VTCN1", priority: 7.40 },
+  { id: 4, gene: "WFDC2", name: "HE4 / WFDC2", priority: 7.39 },
+  { id: 5, gene: "MSLN", name: "Mesothelin", priority: 7.10 },
+  { id: 6, gene: "CD276", name: "B7-H3 / CD276", priority: 7.06 },
+  { id: 7, gene: "NECTIN4", name: "Nectin-4 / PVRL4", priority: 6.97 },
+  { id: 8, gene: "LRRC15", name: "Leucine-rich repeat 15", priority: 6.89 },
+  { id: 9, gene: "TACSTD2", name: "TROP-2", priority: 6.85 },
+  { id: 10, gene: "CD274", name: "PD-L1", priority: 6.76 },
+  { id: 11, gene: "CDH6", name: "Cadherin-6", priority: 6.71 },
+  { id: 12, gene: "SDC1", name: "Syndecan-1 / CD138", priority: 6.69 },
+  { id: 13, gene: "AXL", name: "AXL receptor", priority: 6.67 },
+  { id: 14, gene: "LY6E", name: "Lymphocyte antigen 6E", priority: 6.64 },
+  { id: 15, gene: "EPCAM", name: "Epithelial Cell Adhesion Molecule", priority: 6.56 },
+  { id: 16, gene: "CA9", name: "Carbonic anhydrase 9", priority: 6.52 },
+  { id: 17, gene: "MET", name: "c-MET receptor", priority: 6.49 },
+  { id: 18, gene: "HAVCR1", name: "TIM-1 / HAVCR1", priority: 6.46 },
+  { id: 19, gene: "EPHA2", name: "Ephrin type-A receptor 2", priority: 6.44 },
+  { id: 20, gene: "GPC3", name: "Glypican-3", priority: 6.42 },
+  { id: 21, gene: "CEACAM5", name: "CEA / CEACAM5", priority: 6.41 },
+  { id: 22, gene: "ERBB2", name: "HER2 / ERBB2", priority: 6.28 },
+  { id: 23, gene: "CLDN3", name: "Claudin-3", priority: 6.21 },
+  { id: 24, gene: "ITGA6", name: "Integrin alpha-6", priority: 6.11 },
+  { id: 25, gene: "CD44", name: "CD44 antigen", priority: 6.10 },
+  { id: 26, gene: "ADAM12", name: "ADAM metallopeptidase 12", priority: 6.04 },
+  { id: 27, gene: "FGFR1", name: "Fibroblast growth factor receptor 1", priority: 5.95 },
+  { id: 28, gene: "ERBB3", name: "HER3 / ERBB3", priority: 5.90 },
+  { id: 29, gene: "CLDN4", name: "Claudin-4", priority: 5.87 },
+  { id: 30, gene: "PROM1", name: "Prominin-1 / CD133", priority: 5.51 },
+  { id: 31, gene: "FZD10", name: "Frizzled-10", priority: 5.21 },
+  { id: 32, gene: "SLC7A5", name: "LAT1 / SLC7A5", priority: 5.15 },
+  { id: 33, gene: "SLC34A2", name: "NaPi2b / SLC34A2", priority: 5.14 },
 ];
 
 export default function Index() {
@@ -85,7 +110,7 @@ export default function Index() {
                   <div className="relative flex-1">
                     <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                     <Input
-                      placeholder="Search genes (e.g., MUC16, FOLR1, EPCAM)..."
+                      placeholder="Search 33 known cell surface proteins (e.g., MUC16, FOLR1, VTCN1, HER2)..."
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       onKeyDown={(e) => e.key === "Enter" && handleSearch()}
@@ -148,7 +173,10 @@ export default function Index() {
           <>
             <section className="border-t px-4 py-8">
               <div className="mx-auto max-w-6xl">
-                <h2 className="mb-6 text-2xl font-bold">Featured Targets</h2>
+                <div className="mb-6">
+                  <h2 className="text-2xl font-bold">Featured Targets</h2>
+                  <p className="text-sm text-muted-foreground mt-1">Showing top 8 of 33 verified OVCA surface proteins ranked by priority score</p>
+                </div>
                 <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                   {TARGETS.slice(0, 8).map((target) => (
                     <Card

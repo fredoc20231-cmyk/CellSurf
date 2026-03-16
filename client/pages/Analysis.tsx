@@ -247,6 +247,81 @@ export default function Analysis() {
             </div>
           </div>
         </div>
+
+        {/* Research Visualizations */}
+        <div className="px-4 py-8">
+          <div className="mx-auto max-w-6xl">
+            <h2 className="text-xl font-bold mb-4">Research-Based Evidence</h2>
+            <p className="text-sm text-muted-foreground mb-6">
+              Visualizations from comprehensive OVCA surface proteome analysis across 33 verified cell surface proteins
+            </p>
+            <div className="grid gap-6 md:grid-cols-2">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-sm">Priority Matrix</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <img
+                    src="https://cdn.builder.io/api/v1/image/assets%2Fda14c32a03704491b9b339da0a35dca5%2F3386db39e7a943c9a90c5e1fd4c8c80e?format=webp&width=500"
+                    alt="Priority Matrix"
+                    className="w-full rounded"
+                  />
+                  <p className="text-xs text-muted-foreground mt-4">
+                    Multi-dimensional scoring combining expression magnitude, surface confidence, druggability, and prognostic impact.
+                  </p>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-sm">Prognostic Impact</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <img
+                    src="https://cdn.builder.io/api/v1/image/assets%2Fda14c32a03704491b9b339da0a35dca5%2F4894bac0258245f4951669d5842de75f?format=webp&width=500"
+                    alt="Forest Plot"
+                    className="w-full rounded"
+                  />
+                  <p className="text-xs text-muted-foreground mt-4">
+                    Kaplan-Meier overall survival analysis showing hazard ratios with confidence intervals (TCGA-OV cohort).
+                  </p>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-sm">Tissue Specificity</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <img
+                    src="https://cdn.builder.io/api/v1/image/assets%2Fda14c32a03704491b9b339da0a35dca5%2F90e5781de05a4abe8f37bd3b1e3227e0?format=webp&width=500"
+                    alt="Tissue Specificity"
+                    className="w-full rounded"
+                  />
+                  <p className="text-xs text-muted-foreground mt-4">
+                    Gynecological tissue enrichment patterns showing fallopian tube and ovarian cancer specificity.
+                  </p>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-sm">Drug Landscape</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <img
+                    src="https://cdn.builder.io/api/v1/image/assets%2Fda14c32a03704491b9b339da0a35dca5%2F809e38be282c4afbb617ebe3beb5f863?format=webp&width=500"
+                    alt="Drug Landscape"
+                    className="w-full rounded"
+                  />
+                  <p className="text-xs text-muted-foreground mt-4">
+                    Therapeutic modalities (ADC, CAR-T, mAb, bispecific, SMI) across clinical development stages.
+                  </p>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        </div>
       </div>
     </Layout>
   );
