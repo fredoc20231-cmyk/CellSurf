@@ -8,6 +8,8 @@ import {
   TissueHeatmap,
   ForestPlot,
   VolcanoPlot,
+  C2SPDefinition,
+  CancerCellLineSurfaceome,
 } from "@/components/visualizations";
 import { BarChart3, Download, FileDown, Image, Search } from "lucide-react";
 import { SearchResponse } from "@shared/api";
@@ -236,11 +238,39 @@ export default function Visualizations() {
                   <div className="mt-4 p-4 bg-slate-50 dark:bg-slate-900 rounded text-xs space-y-2">
                     <h4 className="font-semibold">Publication Tips:</h4>
                     <p>
-                      Volcano plot shows differential expression analysis: log2 fold-change (x-axis) vs -log10 p-value (y-axis). 
-                      Vertical dashed lines show fold-change threshold (typically |log2FC|=1). Horizontal dashed line shows 
-                      p-value threshold (p=0.05). Significant targets outside thresholds are highlighted. Shaded regions show 
-                      significant upregulation (right) and downregulation (left). Suitable for: DE analysis, Transcriptomics 
+                      Volcano plot shows differential expression analysis: log2 fold-change (x-axis) vs -log10 p-value (y-axis).
+                      Vertical dashed lines show fold-change threshold (typically |log2FC|=1). Horizontal dashed line shows
+                      p-value threshold (p=0.05). Significant targets outside thresholds are highlighted. Shaded regions show
+                      significant upregulation (right) and downregulation (left). Suitable for: DE analysis, Transcriptomics
                       studies, Multi-omics papers.
+                    </p>
+                  </div>
+                </div>
+
+                {/* C2SP Definition Figure */}
+                <div>
+                  <C2SPDefinition targets={displayTargets} showExport={true} />
+                  <div className="mt-4 p-4 bg-slate-50 dark:bg-slate-900 rounded text-xs space-y-2">
+                    <h4 className="font-semibold">Publication Tips:</h4>
+                    <p>
+                      This four-panel figure shows the Cancer Surfaceome Atlas (C2SA) methodology for identifying cancer cell surface proteins.
+                      Panel A visualizes the surfaceome definition (surface vs non-surface proteins). Panel B shows the training set composition
+                      across 9 subcellular location categories. Panel C displays model performance via ROC curve with FPR cutoffs. Panel D shows
+                      SURFY score distributions. Suitable for: Methods section, Supplementary figures, Genomics papers.
+                    </p>
+                  </div>
+                </div>
+
+                {/* Cancer Cell Line Surfaceome Figure */}
+                <div>
+                  <CancerCellLineSurfaceome targets={displayTargets} showExport={true} />
+                  <div className="mt-4 p-4 bg-slate-50 dark:bg-slate-900 rounded text-xs space-y-2">
+                    <h4 className="font-semibold">Publication Tips:</h4>
+                    <p>
+                      Six-panel comprehensive figure analyzing surfaceome expression patterns across 610 cancer cell lines. Panel A shows
+                      diversity distribution by cell line. Panel B displays tissue-type stratification. Panel C visualizes size-diversity correlation.
+                      Panel D shows expression level distributions. Panel E highlights PD-L1 expression patterns. Panel F presents gene frequency
+                      with functional classification. Suitable for: Main results, Cancer biology studies, Immunotherapy target discovery.
                     </p>
                   </div>
                 </div>
@@ -261,7 +291,7 @@ export default function Visualizations() {
                     </p>
                   </div>
                   <div>
-                    <p className="text-2xl font-bold text-primary">4</p>
+                    <p className="text-2xl font-bold text-primary">6</p>
                     <p className="text-sm text-muted-foreground">Figure Types</p>
                   </div>
                   <div>
