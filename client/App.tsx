@@ -10,6 +10,7 @@ import Index from "./pages/Index";
 import TargetDetail from "./pages/TargetDetail";
 import Database from "./pages/Database";
 import Analysis from "./pages/Analysis";
+import Visualizations from "./pages/Visualizations";
 import Docs from "./pages/Docs";
 import Help from "./pages/Help";
 import NotFound from "./pages/NotFound";
@@ -27,6 +28,7 @@ const App = () => (
           <Route path="/targets/:geneId" element={<TargetDetail />} />
           <Route path="/database" element={<Database />} />
           <Route path="/analysis" element={<Analysis />} />
+          <Route path="/visualizations" element={<Visualizations />} />
           <Route path="/docs" element={<Docs />} />
           <Route path="/help" element={<Help />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}

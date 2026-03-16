@@ -30,6 +30,7 @@ export function Layout({ children }: LayoutProps) {
     { label: "Home", href: "/", icon: Home },
     { label: "Database", href: "/database", icon: Database },
     { label: "Analysis", href: "/analysis", icon: BarChart3 },
+    { label: "Visualizations", href: "/visualizations", icon: Beaker },
     { label: "Documentation", href: "/docs", icon: BookOpen },
     { label: "Help", href: "/help", icon: HelpCircle },
   ];
