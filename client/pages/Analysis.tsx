@@ -288,8 +288,12 @@ export default function Analysis() {
                       Visit the Visualizations page for additional publication-quality figures including priority matrix,
                       tissue expression heatmap, and pan-cancer analysis.
                     </p>
-                    <Button asChild>
-                      <a href="/visualizations">View All Visualizations</a>
+                    <Button
+                      onClick={() => navigate("/visualizations")}
+                      className="gap-2"
+                    >
+                      <BarChart3 className="h-4 w-4" />
+                      View All Visualizations
                     </Button>
                   </CardContent>
                 </Card>
