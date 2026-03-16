@@ -11,96 +11,189 @@ interface PriorityMatrixProps {
 export function PriorityMatrix({ targets, showExport = true }: PriorityMatrixProps) {
   const ref = useRef<HTMLDivElement>(null);
 
-  // Normalize scores for visualization
-  const maxScore = Math.max(...targets.map(t => t.priorityScore));
-  const minScore = Math.min(...targets.map(t => t.priorityScore));
-  const scoreRange = maxScore - minScore || 1;
+  // Plot dimensions
+  const svgWidth = 1100;
+  const svgHeight = 850;
+  const padding = 100;
+  const plotWidth = svgWidth - padding * 1.5;
+  const plotHeight = svgHeight - padding * 1.5;
 
-  // Create matrix grid (5x5)
-  const gridData = targets.map(target => ({
-    ...target,
-    x: (target.priorityScore - minScore) / scoreRange,
-    y: Math.random(), // Would use actual tier/evidence mapping
-    size: 100 + (target.priorityScore / maxScore) * 200,
-  }));
+  // Calculate axis ranges based on real data
+  const priorityScores = targets.map(t => t.priorityScore);
+  const maxScore = Math.max(...priorityScores);
+  const minScore = Math.min(...priorityScores);
+  const scoreRange = Math.max(maxScore - minScore, 0.1);
+
+  // Map evidence levels to Y values (0-10)
+  const evidenceMap: Record<string, number> = {
+    "Very High": 9,
+    "High": 6,
+    "Medium": 3,
+    "Low": 1,
+    "Validated": 10,
+  };
+
+  // Create normalized data points
+  const plotData = targets.map(target => {
+    const xNorm = (target.priorityScore - minScore) / scoreRange; // 0-1
+    const yNorm = evidenceMap[target.membraneEvidence] || 5; // 1-10
+    return {
+      ...target,
+      xNorm,
+      yNorm,
+    };
+  });
+
+  // Scale functions
+  const xPixel = (val: number) => padding + val * plotWidth; // 0-1 to pixel
+  const yPixel = (val: number) => svgHeight - padding - (val / 10) * plotHeight; // 1-10 to pixel
+
+  // Tick marks for X axis (priority score)
+  const xTickLabels = [
+    { value: 0, label: minScore.toFixed(1) },
+    { value: 0.25, label: (minScore + scoreRange * 0.25).toFixed(1) },
+    { value: 0.5, label: (minScore + scoreRange * 0.5).toFixed(1) },
+    { value: 0.75, label: (minScore + scoreRange * 0.75).toFixed(1) },
+    { value: 1.0, label: maxScore.toFixed(1) },
+  ];
+
+  // Tick marks for Y axis (membrane evidence)
+  const yTickLabels = [
+    { value: 1, label: "Low" },
+    { value: 3, label: "Medium" },
+    { value: 6, label: "High" },
+    { value: 9, label: "Very High" },
+  ];
+
+  const getTierColor = (tier: string) => {
+    switch (tier) {
+      case "Premium":
+        return "#9333ea";
+      case "High":
+        return "#3b82f6";
+      case "Medium":
+        return "#f59e0b";
+      default:
+        return "#6b7280";
+    }
+  };
 
   return (
     <Card>
-      <CardHeader>
-        <div className="flex items-center justify-between">
-          <CardTitle>Priority Matrix: Tissue Specificity × Oncogenic Impact</CardTitle>
-          {showExport && <ExportButton filename="priority-matrix" elementRef={ref} />}
+      <CardHeader className="space-y-2">
+        <div className="flex items-center justify-between flex-wrap gap-2">
+          <CardTitle className="text-lg md:text-xl">Priority Matrix: Tissue Specificity × Oncogenic Impact</CardTitle>
+          {showExport && <ExportButton filename="priority-matrix" elementRef={ref} highResolution={true} />}
         </div>
       </CardHeader>
       <CardContent>
-        <div ref={ref} className="bg-white p-8">
-          <svg width="800" height="600" viewBox="0 0 800 600" className="mx-auto">
-            {/* Axes */}
-            <line x1="80" y1="520" x2="750" y2="520" stroke="#ccc" strokeWidth="2" />
-            <line x1="80" y1="520" x2="80" y2="50" stroke="#ccc" strokeWidth="2" />
-
+        <div ref={ref} className="bg-white p-4 overflow-auto w-full">
+          <svg width="100%" height="auto" viewBox={`0 0 ${svgWidth} ${svgHeight}`} preserveAspectRatio="xMidYMid meet" style={{ maxWidth: "100%", display: "block", margin: "0 auto" }}>
             {/* Grid lines */}
-            {[...Array(5)].map((_, i) => (
-              <g key={`grid-${i}`}>
-                <line
-                  x1={80 + (i * 670) / 4}
-                  y1="520"
-                  x2={80 + (i * 670) / 4}
-                  y2="50"
-                  stroke="#f0f0f0"
-                  strokeWidth="1"
-                />
-                <line
-                  x1="80"
-                  y1={520 - (i * 470) / 4}
-                  x2="750"
-                  y2={520 - (i * 470) / 4}
-                  stroke="#f0f0f0"
-                  strokeWidth="1"
-                />
-              </g>
-            ))}
-
-            {/* Data points */}
-            {gridData.map((target) => {
-              const radius = Math.sqrt(target.size / Math.PI);
-              const getTierColor = (tier: string) => {
-                switch (tier) {
-                  case "Premium":
-                    return "#9333ea";
-                  case "High":
-                    return "#3b82f6";
-                  case "Medium":
-                    return "#f59e0b";
-                  default:
-                    return "#6b7280";
-                }
-              };
-
+            {[...Array(6)].map((_, i) => {
+              const xVal = (i / 5);
+              const yVal = i;
               return (
-                <circle
-                  key={target.id}
-                  cx={80 + target.x * 670}
-                  cy={520 - target.y * 470}
-                  r={Math.min(radius, 40)}
-                  fill={getTierColor(target.priorityTier)}
-                  opacity="0.7"
-                />
+                <g key={`grid-${i}`} opacity="0.2">
+                  <line
+                    x1={xPixel(xVal)}
+                    y1={padding}
+                    x2={xPixel(xVal)}
+                    y2={svgHeight - padding}
+                    stroke="#999"
+                    strokeWidth="1"
+                    strokeDasharray="4,4"
+                  />
+                  <line
+                    x1={padding}
+                    y1={yPixel(yVal)}
+                    x2={svgWidth - padding * 0.5}
+                    y2={yPixel(yVal)}
+                    stroke="#999"
+                    strokeWidth="1"
+                    strokeDasharray="4,4"
+                  />
+                </g>
               );
             })}
 
-            {/* Labels */}
-            <text x="400" y="560" textAnchor="middle" fontSize="14" fontWeight="bold">
-              Tau (Tissue Specificity Index)
+            {/* Axes */}
+            <line x1={padding} y1={svgHeight - padding} x2={svgWidth - padding * 0.5} y2={svgHeight - padding} stroke="#000" strokeWidth="3" />
+            <line x1={padding} y1={padding} x2={padding} y2={svgHeight - padding} stroke="#000" strokeWidth="3" />
+
+            {/* X-axis tick marks and labels */}
+            {xTickLabels.map((tick, i) => {
+              const x = xPixel(tick.value);
+              return (
+                <g key={`xtick-${i}`}>
+                  <line x1={x} y1={svgHeight - padding} x2={x} y2={svgHeight - padding + 8} stroke="#000" strokeWidth="2" />
+                  <text x={x} y={svgHeight - padding + 28} textAnchor="middle" fontSize="14" fontWeight="500" fill="#000">
+                    {tick.label}
+                  </text>
+                </g>
+              );
+            })}
+
+            {/* Y-axis tick marks and labels */}
+            {yTickLabels.map((tick, i) => {
+              const y = yPixel(tick.value);
+              return (
+                <g key={`ytick-${i}`}>
+                  <line x1={padding - 8} y1={y} x2={padding} y2={y} stroke="#000" strokeWidth="2" />
+                  <text x={padding - 15} y={y + 5} textAnchor="end" fontSize="14" fontWeight="500" fill="#000">
+                    {tick.label}
+                  </text>
+                </g>
+              );
+            })}
+
+            {/* X-axis label */}
+            <text x={svgWidth / 2} y={svgHeight - 20} textAnchor="middle" fontSize="18" fontWeight="bold" fill="#000">
+              Priority Score (Tissue Specificity Index)
             </text>
-            <text x="20" y="300" textAnchor="middle" fontSize="14" fontWeight="bold" transform="rotate(-90 20 300)">
-              OSTS Score (Oncogenic Impact)
+
+            {/* Y-axis label */}
+            <text x={30} y={svgHeight / 2} textAnchor="middle" fontSize="18" fontWeight="bold" fill="#000" transform={`rotate(-90 30 ${svgHeight / 2})`}>
+              Membrane Evidence Level
             </text>
+
+            {/* Title */}
+            <text x={svgWidth / 2} y={35} textAnchor="middle" fontSize="22" fontWeight="bold" fill="#000">
+              Priority Matrix Analysis
+            </text>
+
+            {/* Data points */}
+            {plotData.map((target) => {
+              const x = xPixel(target.xNorm);
+              const y = yPixel(target.yNorm);
+              const radius = 25 + (target.priorityScore / maxScore) * 30; // Scale bubble size
+
+              if (isNaN(x) || isNaN(y) || !isFinite(x) || !isFinite(y)) {
+                return null;
+              }
+
+              return (
+                <g key={target.id} title={`${target.gene}: Score ${target.priorityScore.toFixed(1)}`}>
+                  <circle
+                    cx={x}
+                    cy={y}
+                    r={Math.min(radius, 50)}
+                    fill={getTierColor(target.priorityTier)}
+                    opacity="0.75"
+                    stroke="#000"
+                    strokeWidth="1.5"
+                  />
+                  <text x={x} y={y + 5} textAnchor="middle" fontSize="11" fontWeight="bold" fill="white" pointerEvents="none">
+                    {target.gene.substring(0, 8)}
+                  </text>
+                </g>
+              );
+            })}
 
             {/* Legend */}
             <g>
-              <rect x="500" y="50" width="230" height="120" fill="white" stroke="#ccc" rx="4" />
-              <text x="515" y="70" fontSize="12" fontWeight="bold">
+              <rect x={svgWidth - 360} y={padding} width={320} height={180} fill="white" stroke="#ddd" strokeWidth="2" rx="6" />
+              <text x={svgWidth - 340} y={padding + 30} fontSize="16" fontWeight="bold" fill="#000">
                 Priority Tier
               </text>
               {[
@@ -110,22 +203,40 @@ export function PriorityMatrix({ targets, showExport = true }: PriorityMatrixPro
                 { label: "Low", color: "#6b7280" },
               ].map((item, i) => (
                 <g key={item.label}>
-                  <circle cx="520" cy={90 + i * 20} r="5" fill={item.color} />
-                  <text x="535" y={95 + i * 20} fontSize="11">
+                  <circle cx={svgWidth - 320} cy={padding + 65 + i * 30} r="7" fill={item.color} opacity="0.75" stroke="#000" strokeWidth="1" />
+                  <text x={svgWidth - 290} y={padding + 70 + i * 30} fontSize="13" fill="#000">
                     {item.label}
                   </text>
                 </g>
               ))}
             </g>
+
+            {/* Legend for bubble size */}
+            <g>
+              <text x={svgWidth - 340} y={padding + 240} fontSize="14" fontWeight="bold" fill="#000">
+                Bubble Size = Priority Score
+              </text>
+              <circle cx={svgWidth - 320} cy={padding + 270} r="20" fill="#3b82f6" opacity="0.75" />
+              <text x={svgWidth - 290} y={padding + 275} fontSize="12" fill="#000">
+                High Score
+              </text>
+            </g>
           </svg>
 
-          <div className="mt-6 space-y-2">
-            <h4 className="font-semibold text-sm">Figure Description</h4>
-            <p className="text-xs text-muted-foreground">
-              Multi-dimensional scoring framework combining tissue specificity (tau score, x-axis), 
-              oncogenic impact (OSTS score, y-axis), and priority tier (bubble color). Bubble size 
-              represents log2 fold-change magnitude. Data from TCGA-OV and GTEx analysis of 33 
-              verified cell surface proteins.
+          <div className="mt-6 space-y-3">
+            <h4 className="font-semibold text-base">Figure Description</h4>
+            <p className="text-sm text-muted-foreground">
+              Two-dimensional scoring framework combining:
+              <br />
+              <strong>X-axis:</strong> Priority Score - integrates expression, druggability, and cancer relevance
+              <br />
+              <strong>Y-axis:</strong> Membrane Evidence Level - validation strength (Low, Medium, High, Very High)
+              <br />
+              <strong>Bubble Color:</strong> Priority Tier (Premium/High/Medium/Low)
+              <br />
+              <strong>Bubble Size:</strong> Relative priority score magnitude
+              <br />
+              Higher and rightmost positions = best drug targets combining strong surface evidence with high priority scores.
             </p>
           </div>
         </div>
