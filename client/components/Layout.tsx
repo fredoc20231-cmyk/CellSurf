@@ -12,6 +12,7 @@ import {
   RefreshCw,
   CheckCircle,
   Clock,
+  Network,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -31,6 +32,7 @@ export function Layout({ children }: LayoutProps) {
     { label: "Database", href: "/database", icon: Database },
     { label: "Analysis", href: "/analysis", icon: BarChart3 },
     { label: "Visualizations", href: "/visualizations", icon: Beaker },
+    { label: "Surface Explorer", href: "/surface-explorer", icon: Network },
     { label: "Documentation", href: "/docs", icon: BookOpen },
     { label: "Help", href: "/help", icon: HelpCircle },
   ];

@@ -11,6 +11,7 @@ import {
   handleGetNovelPredictions,
   handleGetLearningStats,
 } from "./routes/learning";
+import surfaceExplorerRouter from "./routes/surface-explorer";
 
 export function createServer() {
   const app = express();
@@ -46,6 +47,9 @@ export function createServer() {
   app.get("/api/learning/insights", handleGetProteinInsights);
   app.post("/api/learning/predictions", handleGetNovelPredictions);
   app.get("/api/learning/stats", handleGetLearningStats);
+
+  // Surface Protein Explorer Workflow Routes
+  app.use(surfaceExplorerRouter);
 
   return app;
 }
