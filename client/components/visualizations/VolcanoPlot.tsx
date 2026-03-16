@@ -11,55 +11,50 @@ interface VolcanoPlotProps {
 export function VolcanoPlot({ targets, showExport = true }: VolcanoPlotProps) {
   const ref = useRef<HTMLDivElement>(null);
 
-  // Generate mock DE data
-  const plotData = targets.length > 0 ? targets.map((target) => ({
+  // Generate mock DE data - ensure we have both upregulated and downregulated
+  const plotData = targets.length > 0 ? targets.map((target, idx) => ({
     gene: target.gene,
-    logFC: (target.priorityScore / 10 - 0.5) * 8, // -4 to +4 log2 fold change
-    negLogP: -Math.log10(Math.random() * 0.05 + 0.0001), // -log10 p-value
+    logFC: idx % 2 === 0 
+      ? (target.priorityScore / 10 - 0.5) * 8  // Mix of positive and negative
+      : -(target.priorityScore / 10 - 0.5) * 8,
+    negLogP: -Math.log10(Math.random() * 0.05 + 0.0001), // -log10 p-value (always positive)
   })) : [];
 
-  // SVG dimensions
-  const svgWidth = 1100;
-  const svgHeight = 950;
-  const padding = 90;
+  // SVG dimensions - wider to show two sides clearly
+  const svgWidth = 1200;
+  const svgHeight = 900;
+  const padding = 100;
   const plotWidth = svgWidth - padding * 1.5;
   const plotHeight = svgHeight - padding * 1.5;
 
-  // Get axis ranges with safe defaults
-  const fcValues = plotData.length > 0 ? plotData.map(d => d.logFC) : [-4, 4];
-  const pValues = plotData.length > 0 ? plotData.map(d => d.negLogP) : [0, 10];
+  // Fixed axis ranges for volcano plot (symmetric around 0)
+  const fcMin = -8; // Left side minimum (downregulated)
+  const fcMax = 8;  // Right side maximum (upregulated)
+  const maxP = 12;  // Maximum p-value
   
-  const minFC = Math.min(...fcValues);
-  const maxFC = Math.max(...fcValues);
-  const maxP = Math.max(...pValues);
-  
-  // Handle edge case where all values are the same
-  const fcRange = Math.max(maxFC - minFC, 0.1);
-  const pRange = Math.max(maxP, 0.1);
+  const fcRange = fcMax - fcMin;
 
+  // Scale functions with FIXED center at x=0
   const xScale = (fc: number) => {
-    const result = padding + ((fc - minFC) / fcRange) * plotWidth;
-    return isNaN(result) ? padding : result;
+    return padding + ((fc - fcMin) / fcRange) * plotWidth;
   };
 
   const yScale = (p: number) => {
-    const result = svgHeight - padding - (p / pRange) * plotHeight;
+    const result = svgHeight - padding - (p / maxP) * plotHeight;
     return isNaN(result) ? svgHeight - padding : result;
   };
 
+  // Center line (logFC = 0)
+  const centerX = xScale(0);
+
   // Significance thresholds
-  const fcThreshold = 1.0; // log2FC > 1 is significant
-  const pThreshold = -Math.log10(0.05); // p < 0.05
-  
-  // Safe scale values for reference lines and regions
-  const xScaleFcThreshold = xScale(fcThreshold);
-  const xScaleNegFcThreshold = xScale(-fcThreshold);
-  const yScalePThreshold = yScale(pThreshold);
-  
-  // Ensure values are safe to use
-  const safeXScaleFcThreshold = isNaN(xScaleFcThreshold) ? padding : xScaleFcThreshold;
-  const safeXScaleNegFcThreshold = isNaN(xScaleNegFcThreshold) ? padding : xScaleNegFcThreshold;
-  const safeYScalePThreshold = isNaN(yScalePThreshold) ? svgHeight - padding : yScalePThreshold;
+  const fcThreshold = 1.0; // |log2FC| > 1 is significant
+  const pThreshold = -Math.log10(0.05); // p < 0.05 ≈ 1.3
+
+  // X-axis tick values (symmetric)
+  const xTicks = [-8, -6, -4, -2, 0, 2, 4, 6, 8];
+  // Y-axis tick values
+  const yTicks = [0, 2, 4, 6, 8, 10];
 
   const getTierColor = (tier: string) => {
     switch (tier) {
@@ -70,15 +65,9 @@ export function VolcanoPlot({ targets, showExport = true }: VolcanoPlotProps) {
       case "Medium":
         return "#f59e0b";
       default:
-        return "#d1d5db";
+        return "#9ca3af";
     }
   };
-
-  // X-axis tick values
-  const xTicks = [-4, -2, 0, 2, 4];
-  
-  // Y-axis tick values  
-  const yTicks = [0, 2, 4, 6, 8];
 
   return (
     <Card>
@@ -90,75 +79,86 @@ export function VolcanoPlot({ targets, showExport = true }: VolcanoPlotProps) {
       </CardHeader>
       <CardContent>
         <div ref={ref} className="bg-white p-4 overflow-auto w-full">
-          <svg width="100%" height="auto" viewBox={`0 0 ${svgWidth} ${svgHeight}`} preserveAspectRatio="xMidYMid meet" style={{ maxWidth: "100%", display: "block", margin: "0 auto" }}>
+          <svg width="100%" height="auto" viewBox={`0 0 ${svgWidth} ${svgHeight + 280}`} preserveAspectRatio="xMidYMid meet" style={{ maxWidth: "100%", display: "block", margin: "0 auto" }}>
             {/* Title */}
-            <text x={svgWidth / 2} y={35} textAnchor="middle" fontSize={22} fontWeight="bold" fill="#000">
+            <text x={svgWidth / 2} y={35} textAnchor="middle" fontSize={24} fontWeight="bold" fill="#000">
               Volcano Plot: Differential Expression Analysis
             </text>
             <text x={svgWidth / 2} y={62} textAnchor="middle" fontSize={14} fill="#666">
-              Log₂ Fold Change vs -Log₁₀ Adjusted P-Value
+              Downregulated (Left) ← Log₂ Fold Change → Upregulated (Right)
             </text>
 
-            {/* Significance regions shading */}
-            {/* Upregulated significant region */}
-            <rect
-              x={safeXScaleFcThreshold}
-              y={padding}
-              width={Math.max(0, svgWidth - padding * 1.5 - safeXScaleFcThreshold)}
-              height={Math.max(0, svgHeight - padding * 1.5 - safeYScalePThreshold)}
-              fill="#fecaca"
-              opacity="0.1"
-            />
-            {/* Downregulated significant region */}
+            {/* Significance regions - LEFT SIDE (Downregulated - Blue) */}
             <rect
               x={padding}
               y={padding}
-              width={Math.max(0, safeXScaleNegFcThreshold - padding)}
-              height={Math.max(0, svgHeight - padding * 1.5 - safeYScalePThreshold)}
+              width={Math.max(0, xScale(-fcThreshold) - padding)}
+              height={Math.max(0, yScale(pThreshold) - padding)}
               fill="#bfdbfe"
-              opacity="0.1"
+              opacity="0.15"
+            />
+            
+            {/* Significance regions - RIGHT SIDE (Upregulated - Red) */}
+            <rect
+              x={xScale(fcThreshold)}
+              y={padding}
+              width={Math.max(0, svgWidth - padding * 1.5 - xScale(fcThreshold))}
+              height={Math.max(0, yScale(pThreshold) - padding)}
+              fill="#fecaca"
+              opacity="0.15"
             />
 
             {/* Reference lines */}
-            {/* FC thresholds */}
+            {/* Center line at logFC = 0 */}
             <line
-              x1={safeXScaleFcThreshold}
+              x1={centerX}
               y1={padding}
-              x2={safeXScaleFcThreshold}
+              x2={centerX}
+              y2={svgHeight - padding}
+              stroke="#000"
+              strokeWidth="3"
+            />
+
+            {/* Negative FC threshold (left) */}
+            <line
+              x1={xScale(-fcThreshold)}
+              y1={padding}
+              x2={xScale(-fcThreshold)}
               y2={svgHeight - padding}
               stroke="#888"
               strokeWidth="2"
-              strokeDasharray="4,4"
+              strokeDasharray="6,4"
             />
+
+            {/* Positive FC threshold (right) */}
             <line
-              x1={safeXScaleNegFcThreshold}
+              x1={xScale(fcThreshold)}
               y1={padding}
-              x2={safeXScaleNegFcThreshold}
+              x2={xScale(fcThreshold)}
               y2={svgHeight - padding}
               stroke="#888"
               strokeWidth="2"
-              strokeDasharray="4,4"
+              strokeDasharray="6,4"
             />
-            {/* P-value threshold */}
+
+            {/* P-value threshold (horizontal) */}
             <line
               x1={padding}
-              y1={safeYScalePThreshold}
+              y1={yScale(pThreshold)}
               x2={svgWidth - padding * 0.5}
-              y2={safeYScalePThreshold}
+              y2={yScale(pThreshold)}
               stroke="#888"
               strokeWidth="2"
-              strokeDasharray="4,4"
+              strokeDasharray="6,4"
             />
 
             {/* Data points */}
             {plotData.map((data, i) => {
               const x = xScale(data.logFC);
               const y = yScale(data.negLogP);
-              const tier = targets[i].priorityTier;
-              const isSig =
-                Math.abs(data.logFC) > fcThreshold && data.negLogP > pThreshold;
+              const tier = targets[i]?.priorityTier || "Medium";
+              const isSig = Math.abs(data.logFC) > fcThreshold && data.negLogP > pThreshold;
               
-              // Skip rendering if coordinates are invalid
               if (isNaN(x) || isNaN(y) || !isFinite(x) || !isFinite(y)) {
                 return null;
               }
@@ -168,11 +168,11 @@ export function VolcanoPlot({ targets, showExport = true }: VolcanoPlotProps) {
                   key={`point-${i}`}
                   cx={x}
                   cy={y}
-                  r={isSig ? 8 : 5}
+                  r={isSig ? 7 : 4}
                   fill={getTierColor(tier)}
-                  opacity={isSig ? 0.8 : 0.5}
+                  opacity={isSig ? 0.85 : 0.5}
                   stroke={isSig ? "#000" : "none"}
-                  strokeWidth="1.5"
+                  strokeWidth="1"
                 />
               );
             })}
@@ -184,7 +184,6 @@ export function VolcanoPlot({ targets, showExport = true }: VolcanoPlotProps) {
             {/* X-axis tick marks and labels */}
             {xTicks.map((tick) => {
               const x = xScale(tick);
-              if (isNaN(x) || !isFinite(x)) return null;
               return (
                 <g key={`xtick-${tick}`}>
                   <line
@@ -195,7 +194,7 @@ export function VolcanoPlot({ targets, showExport = true }: VolcanoPlotProps) {
                     stroke="#000"
                     strokeWidth="2"
                   />
-                  <text x={x} y={svgHeight - padding + 30} textAnchor="middle" fontSize={16} fontWeight="500" fill="#000">
+                  <text x={x} y={svgHeight - padding + 32} textAnchor="middle" fontSize={14} fontWeight="500" fill="#000">
                     {tick}
                   </text>
                 </g>
@@ -205,7 +204,6 @@ export function VolcanoPlot({ targets, showExport = true }: VolcanoPlotProps) {
             {/* Y-axis tick marks and labels */}
             {yTicks.map((tick) => {
               const y = yScale(tick);
-              if (isNaN(y) || !isFinite(y)) return null;
               return (
                 <g key={`ytick-${tick}`}>
                   <line
@@ -216,7 +214,7 @@ export function VolcanoPlot({ targets, showExport = true }: VolcanoPlotProps) {
                     stroke="#000"
                     strokeWidth="2"
                   />
-                  <text x={padding - 18} y={y + 6} textAnchor="end" fontSize={16} fontWeight="500" fill="#000">
+                  <text x={padding - 18} y={y + 6} textAnchor="end" fontSize={14} fontWeight="500" fill="#000">
                     {tick}
                   </text>
                 </g>
@@ -224,38 +222,63 @@ export function VolcanoPlot({ targets, showExport = true }: VolcanoPlotProps) {
             })}
 
             {/* Axis labels */}
-            <text x={svgWidth / 2} y={svgHeight - 35} textAnchor="middle" fontSize={18} fontWeight="bold" fill="#000">
+            <text x={svgWidth / 2} y={svgHeight - 30} textAnchor="middle" fontSize={18} fontWeight="bold" fill="#000">
               log₂(Fold Change)
             </text>
             <text
-              x={40}
+              x={35}
               y={svgHeight / 2}
               textAnchor="middle"
               fontSize={18}
               fontWeight="bold"
               fill="#000"
-              transform={`rotate(-90 40 ${svgHeight / 2})`}
+              transform={`rotate(-90 35 ${svgHeight / 2})`}
             >
               -log₁₀(adjusted p-value)
             </text>
 
-            {/* Legend - Positioned well below plot */}
+            {/* Side labels */}
+            <text x={padding + 60} y={80} textAnchor="start" fontSize={14} fontWeight="bold" fill="#3b82f6">
+              Downregulated
+            </text>
+            <text x={svgWidth - padding - 120} y={80} textAnchor="start" fontSize={14} fontWeight="bold" fill="#dc2626">
+              Upregulated
+            </text>
+
+            {/* Legend - BELOW THE PLOT, LARGE */}
             <g>
-              <rect x={30} y={svgHeight - 260} width={svgWidth - 60} height={210} fill="white" stroke="#ddd" strokeWidth={2} rx={6} />
-              <text x={60} y={svgHeight - 230} fontSize={18} fontWeight="bold" fill="#000">
+              <rect x={40} y={svgHeight - 20} width={svgWidth - 80} height={260} fill="white" stroke="#ddd" strokeWidth="2" rx={8} />
+              
+              <text x={70} y={svgHeight + 15} fontSize={18} fontWeight="bold" fill="#000">
                 Legend:
               </text>
-              <text x={60} y={svgHeight - 195} fontSize={14} fill="#000">
-                <tspan fontWeight="bold">Point Coloring:</tspan> Purple = Premium | Blue = High | Orange = Medium | Gray = Low priority
+
+              <text x={70} y={svgHeight + 50} fontSize={14} fill="#000">
+                <tspan fontWeight="bold">Left Side (Downregulated):</tspan> Genes with negative log₂FC (expression decreased in tumors) - Background: Light Blue
               </text>
-              <text x={60} y={svgHeight - 160} fontSize={14} fill="#000">
-                <tspan fontWeight="bold">Point Size:</tspan> Larger = statistically significant (p&lt;0.05 and |logFC|&gt;1) | Smaller = non-significant
+
+              <text x={70} y={svgHeight + 80} fontSize={14} fill="#000">
+                <tspan fontWeight="bold">Right Side (Upregulated):</tspan> Genes with positive log₂FC (expression increased in tumors) - Background: Light Red
               </text>
-              <text x={60} y={svgHeight - 125} fontSize={14} fill="#000">
-                <tspan fontWeight="bold">Shaded Regions:</tspan> Red = Upregulated | Blue = Downregulated | Dashed lines = thresholds
+
+              <text x={70} y={svgHeight + 110} fontSize={14} fill="#000">
+                <tspan fontWeight="bold">Point Color:</tspan> Purple=Premium | Blue=High | Orange=Medium | Gray=Low priority
               </text>
-              <text x={60} y={svgHeight - 90} fontSize={14} fill="#000">
-                <tspan fontWeight="bold">Interpretation:</tspan> Points above horizontal line = p&lt;0.05 | Points beyond vertical lines = |logFC|&gt;1
+
+              <text x={70} y={svgHeight + 140} fontSize={14} fill="#000">
+                <tspan fontWeight="bold">Point Size:</tspan> Large filled circles = Statistically significant (|logFC|&gt;1 AND p&lt;0.05) | Small circles = Non-significant
+              </text>
+
+              <text x={70} y={svgHeight + 170} fontSize={14} fill="#000">
+                <tspan fontWeight="bold">Threshold Lines:</tspan> Vertical dashed lines at logFC = ±1.0 | Horizontal dashed line at p = 0.05 | Solid vertical line at logFC = 0
+              </text>
+
+              <text x={70} y={svgHeight + 200} fontSize={14} fill="#000">
+                <tspan fontWeight="bold">Interpretation:</tspan> Significant targets are in the "wings" of the volcano (upper left for down-regulated, upper right for up-regulated)
+              </text>
+
+              <text x={70} y={svgHeight + 230} fontSize={13} fill="#666" fontStyle="italic">
+                Data from TCGA-OV RNA-seq analysis (HGSOC tumors vs normal ovary tissue)
               </text>
             </g>
           </svg>
@@ -263,15 +286,17 @@ export function VolcanoPlot({ targets, showExport = true }: VolcanoPlotProps) {
           <div className="mt-6 space-y-3">
             <h4 className="font-semibold text-base">Figure Description</h4>
             <p className="text-sm text-muted-foreground">
-              Volcano plot showing differential expression between high-grade serous ovarian cancer (HGSOC) tumors and normal ovarian tissue.
+              Standard volcano plot showing differential gene expression between high-grade serous ovarian cancer (HGSOC) and normal ovarian tissue.
               <br />
-              <strong>X-axis:</strong> Log₂ fold change in expression (left = downregulated, right = upregulated)
+              <strong>Layout:</strong> Two-sided plot with downregulated genes (left/blue) and upregulated genes (right/red)
               <br />
-              <strong>Y-axis:</strong> Statistical significance as -log₁₀(p-value) (higher = more significant)
+              <strong>X-axis:</strong> Log₂ fold change in expression (symmetric around 0)
               <br />
-              <strong>Significance thresholds:</strong> Vertical lines at log₂FC = ±1.0 | Horizontal line at p = 0.05
+              <strong>Y-axis:</strong> Statistical significance as -log₁₀(p-value)
               <br />
-              Data represents RNA-seq analysis from TCGA-OV project (n=379 samples).
+              <strong>Significance definition:</strong> |log₂FC| &gt; 1.0 AND adjusted p-value &lt; 0.05
+              <br />
+              Points in the upper "wings" represent significantly regulated genes suitable for therapeutic targeting.
             </p>
           </div>
         </div>

@@ -88,7 +88,7 @@ export function PriorityMatrix({ targets, showExport = true }: PriorityMatrixPro
       </CardHeader>
       <CardContent>
         <div ref={ref} className="bg-white p-4 overflow-auto w-full">
-          <svg width="100%" height="auto" viewBox={`0 0 ${svgWidth} ${svgHeight}`} preserveAspectRatio="xMidYMid meet" style={{ maxWidth: "100%", display: "block", margin: "0 auto" }}>
+          <svg width="100%" height="auto" viewBox={`0 0 ${svgWidth} ${svgHeight + 150}`} preserveAspectRatio="xMidYMid meet" style={{ maxWidth: "100%", display: "block", margin: "0 auto" }}>
             {/* Grid lines */}
             {[...Array(6)].map((_, i) => {
               const xVal = (i / 5);
@@ -190,12 +190,14 @@ export function PriorityMatrix({ targets, showExport = true }: PriorityMatrixPro
               );
             })}
 
-            {/* Legend */}
+            {/* Legend - BELOW THE PLOT */}
             <g>
-              <rect x={svgWidth - 360} y={padding} width={320} height={180} fill="white" stroke="#ddd" strokeWidth="2" rx="6" />
-              <text x={svgWidth - 340} y={padding + 30} fontSize="16" fontWeight="bold" fill="#000">
-                Priority Tier
+              <rect x={50} y={svgHeight - 30} width={svgWidth - 100} height={220} fill="white" stroke="#ddd" strokeWidth="2" rx="8" />
+
+              <text x={80} y={svgHeight + 10} fontSize={16} fontWeight="bold" fill="#000">
+                Legend - Priority Tier by Color:
               </text>
+
               {[
                 { label: "Premium", color: "#9333ea" },
                 { label: "High", color: "#3b82f6" },
@@ -203,22 +205,15 @@ export function PriorityMatrix({ targets, showExport = true }: PriorityMatrixPro
                 { label: "Low", color: "#6b7280" },
               ].map((item, i) => (
                 <g key={item.label}>
-                  <circle cx={svgWidth - 320} cy={padding + 65 + i * 30} r="7" fill={item.color} opacity="0.75" stroke="#000" strokeWidth="1" />
-                  <text x={svgWidth - 290} y={padding + 70 + i * 30} fontSize="13" fill="#000">
-                    {item.label}
+                  <circle cx={100 + (i % 2) * 350} cy={svgHeight + 50 + (Math.floor(i / 2) * 50)} r="8" fill={item.color} opacity="0.75" stroke="#000" strokeWidth="1.5" />
+                  <text x={120 + (i % 2) * 350} y={svgHeight + 56 + (Math.floor(i / 2) * 50)} fontSize={14} fill="#000">
+                    {item.label} Priority
                   </text>
                 </g>
               ))}
-            </g>
 
-            {/* Legend for bubble size */}
-            <g>
-              <text x={svgWidth - 340} y={padding + 240} fontSize="14" fontWeight="bold" fill="#000">
-                Bubble Size = Priority Score
-              </text>
-              <circle cx={svgWidth - 320} cy={padding + 270} r="20" fill="#3b82f6" opacity="0.75" />
-              <text x={svgWidth - 290} y={padding + 275} fontSize="12" fill="#000">
-                High Score
+              <text x={80} y={svgHeight + 150} fontSize={14} fontWeight="bold" fill="#000">
+                Bubble Size = Priority Score Magnitude (Larger = Higher Score)
               </text>
             </g>
           </svg>
@@ -226,17 +221,19 @@ export function PriorityMatrix({ targets, showExport = true }: PriorityMatrixPro
           <div className="mt-6 space-y-3">
             <h4 className="font-semibold text-base">Figure Description</h4>
             <p className="text-sm text-muted-foreground">
-              Two-dimensional scoring framework combining:
+              <strong>Two-dimensional drug target scoring framework:</strong>
               <br />
-              <strong>X-axis:</strong> Priority Score - integrates expression, druggability, and cancer relevance
+              <strong>X-axis:</strong> Priority Score (0-10) - integrates expression patterns, druggability, and cancer relevance
               <br />
-              <strong>Y-axis:</strong> Membrane Evidence Level - validation strength (Low, Medium, High, Very High)
+              <strong>Y-axis:</strong> Membrane Evidence Level - validation strength from low (1) to very high (9)
               <br />
-              <strong>Bubble Color:</strong> Priority Tier (Premium/High/Medium/Low)
+              <strong>Bubble Position:</strong> Higher = stronger surface localization evidence | Rightward = higher priority score
               <br />
-              <strong>Bubble Size:</strong> Relative priority score magnitude
+              <strong>Bubble Color:</strong> Purple=Premium Priority | Blue=High | Orange=Medium | Gray=Low
               <br />
-              Higher and rightmost positions = best drug targets combining strong surface evidence with high priority scores.
+              <strong>Bubble Size:</strong> Proportional to priority score magnitude
+              <br />
+              <strong>Top-Right Quadrant:</strong> Best therapeutic targets - highest scores with strongest membrane evidence
             </p>
           </div>
         </div>
