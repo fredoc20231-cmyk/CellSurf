@@ -155,17 +155,20 @@ export function ForestPlot({ targets, showExport = true }: ForestPlotProps) {
 
             {/* Legend - Positioned well below plot */}
             <g>
-              <rect x={50} y={730} width={1100} height={130} fill="white" stroke="#ddd" strokeWidth={2} rx={6} />
-              <text x={80} y={760} fontSize={18} fontWeight="bold" fill="#000">
-                Legend:
+              <rect x={50} y={730} width={1100} height={160} fill="white" stroke="#999" strokeWidth={2} rx={6} />
+              <text x={70} y={760} fontSize={16} fontWeight="bold" fill="#000">
+                Figure Legend:
               </text>
-              <circle cx={85} cy={800} r={6} fill="#dc2626" />
-              <text x={110} y={806} fontSize={14} fill="#000">
-                Poor OS (HR&gt;1, pro-tumorigenic) — Red indicates worse survival for high expressers
+              <circle cx={70} cy={795} r={5} fill="#dc2626" />
+              <text x={90} y={800} fontSize={13} fill="#000">
+                <tspan fontWeight="bold">Red (HR&gt;1):</tspan> Poor overall survival — High expression associated with worse outcomes (pro-tumorigenic)
               </text>
-              <circle cx={85} cy={840} r={6} fill="#3b82f6" />
-              <text x={110} y={846} fontSize={14} fill="#000">
-                Good OS (HR&lt;1, anti-tumorigenic) — Blue indicates better survival for high expressers
+              <circle cx={70} cy={825} r={5} fill="#3b82f6" />
+              <text x={90} y={830} fontSize={13} fill="#000">
+                <tspan fontWeight="bold">Blue (HR&lt;1):</tspan> Good overall survival — High expression associated with better outcomes (anti-tumorigenic/protective)
+              </text>
+              <text x={90} y={860} fontSize={12} fill="#666">
+                <tspan fontWeight="bold">Interpretation:</tspan> Point position relative to vertical dashed line (HR=1) shows direction and magnitude of effect. Bars show 95% confidence intervals. Significance: ***p&lt;0.001, **p&lt;0.01, *p&lt;0.05.
               </text>
             </g>
           </svg>

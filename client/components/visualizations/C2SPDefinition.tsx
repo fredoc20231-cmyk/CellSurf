@@ -169,15 +169,19 @@ export function C2SPDefinition({ targets, showExport = true }: C2SPDefinitionPro
 
             {/* Legend */}
             <g>
-              <rect x={50} y={svgHeight - 120} width={svgWidth - 100} height={100} fill="white" stroke="#ddd" strokeWidth="2" rx="6" />
-              <text x={80} y={svgHeight - 90} fontSize={14} fontWeight="bold" fill="#000">Figure Legend:</text>
-              <text x={80} y={svgHeight - 60} fontSize={12} fill="#000">
-                (A) Surfaceome definition distinguishes accessible surface proteins (red) from internal non-surface proteins (blue). 
-                (B) Training sets for ML model: surface proteins (positive set) vs. non-surface proteins (negative set) with 9 subcellular location categories. 
-                (C) ROC curve showing model performance (AUC=0.94) with SURFY score cutoffs at 1%, 5%, and 15% FPR.
+              <rect x={50} y={svgHeight + 20} width={svgWidth - 100} height={200} fill="white" stroke="#999" strokeWidth="2" rx="6" />
+              <text x={70} y={svgHeight + 50} fontSize={15} fontWeight="bold" fill="#000">Figure Legend - C2SP Definition & ML Validation:</text>
+              <text x={70} y={svgHeight + 80} fontSize={12} fill="#000">
+                <tspan fontWeight="bold">(A)</tspan> Surfaceome definition: Red = accessible surface proteins (therapeutic targets); Blue = internal/non-surface proteins (inaccessible for targeting).
               </text>
-              <text x={80} y={svgHeight - 35} fontSize={12} fill="#000">
-                (D) Score distribution for training sets (upper) and α-helical transmembrane proteins (lower) with CD antigen distribution highlighted in yellow.
+              <text x={70} y={svgHeight + 105} fontSize={12} fill="#000">
+                <tspan fontWeight="bold">(B)</tspan> ML training sets composition: Surface proteins (positive, red) vs. non-surface proteins (negative, blue) distributed across 9 subcellular locations (ER, Endosome, Golgi, Lysosome, Mitochondrion, Nucleus, Peroxisome, Cytosol, Multiple).
+              </text>
+              <text x={70} y={svgHeight + 130} fontSize={12} fill="#000">
+                <tspan fontWeight="bold">(C)</tspan> ROC curve (red line) showing ML model performance with AUC=0.94 (excellent discrimination). SURFY score cutoffs marked at 1%, 5%, and 15% false positive rate (FPR). Gray line = random classifier.
+              </text>
+              <text x={70} y={svgHeight + 155} fontSize={12} fill="#000">
+                <tspan fontWeight="bold">(D)</tspan> Score distributions: Upper = training sets; Lower = α-helical transmembrane proteins. Yellow highlight = CD antigens. Vertical lines show FPR cutoffs.
               </text>
             </g>
           </svg>

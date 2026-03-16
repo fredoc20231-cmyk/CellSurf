@@ -247,38 +247,34 @@ export function VolcanoPlot({ targets, showExport = true }: VolcanoPlotProps) {
 
             {/* Legend - BELOW THE PLOT, LARGE */}
             <g>
-              <rect x={40} y={svgHeight - 20} width={svgWidth - 80} height={260} fill="white" stroke="#ddd" strokeWidth="2" rx={8} />
-              
-              <text x={70} y={svgHeight + 15} fontSize={18} fontWeight="bold" fill="#000">
-                Legend:
+              <rect x={50} y={svgHeight + 20} width={svgWidth - 100} height={250} fill="white" stroke="#999" strokeWidth="2" rx={6} />
+
+              <text x={70} y={svgHeight + 50} fontSize={16} fontWeight="bold" fill="#000">
+                Figure Legend:
               </text>
 
-              <text x={70} y={svgHeight + 50} fontSize={14} fill="#000">
-                <tspan fontWeight="bold">Left Side (Downregulated):</tspan> Genes with negative log₂FC (expression decreased in tumors) - Background: Light Blue
+              <text x={70} y={svgHeight + 80} fontSize={13} fill="#000">
+                <tspan fontWeight="bold">Layout:</tspan> Two-sided volcano plot with downregulated genes (left, blue) and upregulated genes (right, red).
               </text>
 
-              <text x={70} y={svgHeight + 80} fontSize={14} fill="#000">
-                <tspan fontWeight="bold">Right Side (Upregulated):</tspan> Genes with positive log₂FC (expression increased in tumors) - Background: Light Red
+              <text x={70} y={svgHeight + 105} fontSize={13} fill="#000">
+                <tspan fontWeight="bold">Axes:</tspan> X-axis shows log₂(fold change) centered at 0. Y-axis shows -log₁₀(p-value). Shaded regions indicate significance thresholds.
               </text>
 
-              <text x={70} y={svgHeight + 110} fontSize={14} fill="#000">
-                <tspan fontWeight="bold">Point Color:</tspan> Purple=Premium | Blue=High | Orange=Medium | Gray=Low priority
+              <text x={70} y={svgHeight + 130} fontSize={13} fill="#000">
+                <tspan fontWeight="bold">Points:</tspan> Colored by priority tier (Purple=Premium, Blue=High, Orange=Medium, Gray=Low). Large = significant (|FC|&gt;1, p&lt;0.05); Small = non-significant.
               </text>
 
-              <text x={70} y={svgHeight + 140} fontSize={14} fill="#000">
-                <tspan fontWeight="bold">Point Size:</tspan> Large filled circles = Statistically significant (|logFC|&gt;1 AND p&lt;0.05) | Small circles = Non-significant
+              <text x={70} y={svgHeight + 155} fontSize={13} fill="#000">
+                <tspan fontWeight="bold">Threshold lines:</tspan> Vertical dashed at logFC=±1, horizontal dashed at p=0.05, vertical solid at logFC=0 (center).
               </text>
 
-              <text x={70} y={svgHeight + 170} fontSize={14} fill="#000">
-                <tspan fontWeight="bold">Threshold Lines:</tspan> Vertical dashed lines at logFC = ±1.0 | Horizontal dashed line at p = 0.05 | Solid vertical line at logFC = 0
+              <text x={70} y={svgHeight + 180} fontSize={13} fill="#000">
+                <tspan fontWeight="bold">Significant targets</tspan> are in upper wings: upper-left = downregulated, upper-right = upregulated (best candidates for therapy).
               </text>
 
-              <text x={70} y={svgHeight + 200} fontSize={14} fill="#000">
-                <tspan fontWeight="bold">Interpretation:</tspan> Significant targets are in the "wings" of the volcano (upper left for down-regulated, upper right for up-regulated)
-              </text>
-
-              <text x={70} y={svgHeight + 230} fontSize={13} fill="#666" fontStyle="italic">
-                Data from TCGA-OV RNA-seq analysis (HGSOC tumors vs normal ovary tissue)
+              <text x={70} y={svgHeight + 210} fontSize={12} fill="#666" fontStyle="italic">
+                Data: TCGA-OV RNA-seq (n=379 HGSOC vs normal ovary). Fold-change derived from log₂(tumor TPM / normal TPM).
               </text>
             </g>
           </svg>

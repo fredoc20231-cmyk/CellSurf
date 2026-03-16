@@ -88,7 +88,7 @@ export function PriorityMatrix({ targets, showExport = true }: PriorityMatrixPro
       </CardHeader>
       <CardContent>
         <div ref={ref} className="bg-white p-4 overflow-auto w-full">
-          <svg width="100%" height="auto" viewBox={`0 0 ${svgWidth} ${svgHeight + 150}`} preserveAspectRatio="xMidYMid meet" style={{ maxWidth: "100%", display: "block", margin: "0 auto" }}>
+          <svg width="100%" height="auto" viewBox={`0 0 ${svgWidth} ${svgHeight + 280}`} preserveAspectRatio="xMidYMid meet" style={{ maxWidth: "100%", display: "block", margin: "0 auto" }}>
             {/* Grid lines */}
             {[...Array(6)].map((_, i) => {
               const xVal = (i / 5);
@@ -192,10 +192,10 @@ export function PriorityMatrix({ targets, showExport = true }: PriorityMatrixPro
 
             {/* Legend - BELOW THE PLOT */}
             <g>
-              <rect x={50} y={svgHeight - 30} width={svgWidth - 100} height={220} fill="white" stroke="#ddd" strokeWidth="2" rx="8" />
+              <rect x={50} y={svgHeight + 20} width={svgWidth - 100} height={240} fill="white" stroke="#999" strokeWidth="2" rx="8" />
 
-              <text x={80} y={svgHeight + 10} fontSize={16} fontWeight="bold" fill="#000">
-                Legend - Priority Tier by Color:
+              <text x={70} y={svgHeight + 50} fontSize={16} fontWeight="bold" fill="#000">
+                Figure Legend:
               </text>
 
               {[
@@ -205,15 +205,23 @@ export function PriorityMatrix({ targets, showExport = true }: PriorityMatrixPro
                 { label: "Low", color: "#6b7280" },
               ].map((item, i) => (
                 <g key={item.label}>
-                  <circle cx={100 + (i % 2) * 350} cy={svgHeight + 50 + (Math.floor(i / 2) * 50)} r="8" fill={item.color} opacity="0.75" stroke="#000" strokeWidth="1.5" />
-                  <text x={120 + (i % 2) * 350} y={svgHeight + 56 + (Math.floor(i / 2) * 50)} fontSize={14} fill="#000">
+                  <circle cx={100 + (i % 2) * 350} cy={svgHeight + 85 + (Math.floor(i / 2) * 45)} r="7" fill={item.color} opacity="0.75" stroke="#000" strokeWidth="1.5" />
+                  <text x={125 + (i % 2) * 350} y={svgHeight + 92 + (Math.floor(i / 2) * 45)} fontSize={13} fill="#000">
                     {item.label} Priority
                   </text>
                 </g>
               ))}
 
-              <text x={80} y={svgHeight + 150} fontSize={14} fontWeight="bold" fill="#000">
-                Bubble Size = Priority Score Magnitude (Larger = Higher Score)
+              <text x={70} y={svgHeight + 185} fontSize={13} fill="#000">
+                <tspan fontWeight="bold">Bubble Position:</tspan> X-axis (right) = higher priority score; Y-axis (up) = stronger membrane evidence (Low to Very High)
+              </text>
+
+              <text x={70} y={svgHeight + 210} fontSize={13} fill="#000">
+                <tspan fontWeight="bold">Bubble Size:</tspan> Proportional to priority score magnitude — larger bubbles indicate higher scores
+              </text>
+
+              <text x={70} y={svgHeight + 235} fontSize={12} fill="#666">
+                <tspan fontWeight="bold">Top-right quadrant:</tspan> Best therapeutic targets — high priority scores with strongest membrane localization evidence
               </text>
             </g>
           </svg>

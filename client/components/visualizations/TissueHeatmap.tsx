@@ -47,8 +47,8 @@ export function TissueHeatmap({ targets, showExport = true }: TissueHeatmapProps
         <div ref={ref} className="bg-white p-8 overflow-x-auto">
           <svg
             width={padding + TISSUES.length * cellSize + 50}
-            height={padding + targets.slice(0, 15).length * cellSize + 50}
-            viewBox={`0 0 ${padding + TISSUES.length * cellSize + 50} ${padding + targets.slice(0, 15).length * cellSize + 50}`}
+            height={padding + targets.slice(0, 15).length * cellSize + 180}
+            viewBox={`0 0 ${padding + TISSUES.length * cellSize + 50} ${padding + targets.slice(0, 15).length * cellSize + 180}`}
             className="mx-auto"
           >
             {/* Tissue labels (top) */}
@@ -115,8 +115,9 @@ export function TissueHeatmap({ targets, showExport = true }: TissueHeatmapProps
 
             {/* Color scale legend */}
             <g>
-              <text x={padding} y={padding + 16 * cellSize + 40} fontSize="12" fontWeight="bold">
-                Expression Level (log2 TPM)
+              <rect x={padding - 20} y={padding + 16 * cellSize + 25} width={TISSUES.length * cellSize + 150} height={120} fill="white" stroke="#999" strokeWidth="2" rx="6" />
+              <text x={padding} y={padding + 16 * cellSize + 55} fontSize="14" fontWeight="bold">
+                Figure Legend - Expression Level (log₂ TPM):
               </text>
               {[
                 { label: "High (>7)", color: "#1e40af" },
@@ -127,21 +128,26 @@ export function TissueHeatmap({ targets, showExport = true }: TissueHeatmapProps
                 <g key={item.label}>
                   <rect
                     x={padding + i * 120}
-                    y={padding + 16 * cellSize + 55}
-                    width="15"
-                    height="15"
+                    y={padding + 16 * cellSize + 75}
+                    width="18"
+                    height="18"
                     fill={item.color}
-                    stroke="#ccc"
+                    stroke="#999"
+                    strokeWidth="1"
                   />
                   <text
-                    x={padding + i * 120 + 20}
-                    y={padding + 16 * cellSize + 67}
-                    fontSize="10"
+                    x={padding + i * 120 + 25}
+                    y={padding + 16 * cellSize + 88}
+                    fontSize="12"
+                    fontWeight="500"
                   >
                     {item.label}
                   </text>
                 </g>
               ))}
+              <text x={padding} y={padding + 16 * cellSize + 115} fontSize="11" fill="#666">
+                Rows: Top 15 proteins by priority score. Columns: Selected normal tissues (GTEx) + ovarian cancer (TCGA-OV). Cell values: normalized expression in log₂(TPM+1).
+              </text>
             </g>
           </svg>
 

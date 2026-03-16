@@ -239,17 +239,25 @@ export function CancerCellLineSurfaceome({ targets, showExport = true }: CancerC
 
             {/* Comprehensive Legend */}
             <g>
-              <rect x={50} y={svgHeight - 140} width={svgWidth - 100} height={120} fill="white" stroke="#ddd" strokeWidth="2" rx="6" />
-              <text x={80} y={svgHeight - 110} fontSize={13} fontWeight="bold" fill="#000">Figure Legend - Surfaceome Expression in Cancer Cell Lines:</text>
-              <text x={80} y={svgHeight - 85} fontSize={11} fill="#000">
-                (A) Distribution of cell-specific surfaceome diversity across 610 cancer cell lines, sorted by expression count. Gray line indicates average; dashed line indicates median. Black line shows cumulative expressed genes.
+              <rect x={50} y={svgHeight + 20} width={svgWidth - 100} height={230} fill="white" stroke="#999" strokeWidth="2" rx="6" />
+              <text x={70} y={svgHeight + 50} fontSize={14} fontWeight="bold" fill="#000">Figure Legend - Surfaceome Expression in 610 Cancer Cell Lines:</text>
+              <text x={70} y={svgHeight + 80} fontSize={12} fill="#000">
+                <tspan fontWeight="bold">(A)</tspan> Cell-specific surfaceome diversity distribution across 610 cell lines sorted by gene count. Solid gray line = average; dashed gray line = median; black line = cumulative expressed genes.
               </text>
-              <text x={80} y={svgHeight - 60} fontSize={11} fill="#000">
-                (B) Box plots of surfaceome diversity categorized by tissue type. Black line shows median; gray whiskers show range. Numbers indicate cell lines per tissue.
+              <text x={70} y={svgHeight + 105} fontSize={12} fill="#000">
+                <tspan fontWeight="bold">(B)</tspan> Surfaceome diversity stratified by tissue type (lung, breast, ovarian, colorectal, melanoma, prostate, liver, other). Each box shows median (line), IQR (box), and range (whiskers). n = number of cell lines per tissue.
               </text>
-              <text x={80} y={svgHeight - 35} fontSize={11} fill="#000">
-                (C) Scatter plot showing moderate correlation (R²=0.42) between physical cell size and expressed surfaceome genes. (D) Box plots of expression level distribution across cell lines.
-                (E) Histogram of log₂ PD-L1 expression with high-expression cell lines highlighted. (F) Gene expression frequency sorted by count with functional classification bar chart.
+              <text x={70} y={svgHeight + 130} fontSize={12} fill="#000">
+                <tspan fontWeight="bold">(C)</tspan> Scatter plot: expressed surfaceome genes (y-axis) vs. physical cell size (x-axis). R²=0.42 indicates moderate positive correlation. Red dashed trend line shows relationship.
+              </text>
+              <text x={70} y={svgHeight + 155} fontSize={12} fill="#000">
+                <tspan fontWeight="bold">(D)</tspan> Box plots of log₂ expression level distributions for surfaceome genes across cell lines, sorted by diversity. Black = IQR; gray whiskers = range.
+              </text>
+              <text x={70} y={svgHeight + 180} fontSize={12} fill="#000">
+                <tspan fontWeight="bold">(E)</tspan> Histogram of log₂ PD-L1 expression levels with high-expression cell lines highlighted in yellow. Bimodal distribution typical of checkpoint ligands.
+              </text>
+              <text x={70} y={svgHeight + 205} fontSize={12} fill="#000">
+                <tspan fontWeight="bold">(F)</tspan> Gene expression frequency (ranked by cell line count). Functional classification (Almén et al.): Receptors (red, 27%), Transporters (orange, 22%), Enzymes (purple, 18%), Adhesion (blue, 20%), Misc (green, 13%).
               </text>
             </g>
           </svg>
