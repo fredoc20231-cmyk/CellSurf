@@ -1,10 +1,14 @@
 import { RequestHandler } from "express";
 import { SearchResponse, Target, TargetDetailResponse, TargetDetail } from "@shared/api";
 import { UNIPORT_SURFACE_PROTEINS, UNIPORT_STATS } from "../data/uniport-proteins";
+import { CANCER_SURFACEOME_PROTEINS } from "../data/cancer-surfaceome";
 
-// INTEGRATED DATABASE: OVCA Surfaceome (41 proteins) + UniProt Cell Surface Proteins (top 250 high-priority)
-// Total: 291 verified cell surface drug targets with comprehensive clinical and drug discovery data
-// Source: Comprehensive ovarian cancer surfaceome analysis (TCGA-OV, HPA, GTEx) + UniProt KW-0998 (1,611 human membrane proteins)
+// INTEGRATED MULTI-SOURCE DATABASE:
+// 1. OVCA Surfaceome: 41 curated proteins (TCGA-OV, HPA, GTEx)
+// 2. UniProt Membrane Proteins: 250 high-priority targets (KW-0998, drugability analyzed)
+// 3. Cancer Surfaceome Atlas: 100 machine-learning validated targets (Hu et al., Nat Cancer 2021)
+// TOTAL: 391 verified cell surface drug targets with clinical, functional, and drug discovery data
+// Multi-omics integration: genomics, functional assays, drug response, ML validation
 
 // ============================================================================
 // CURATED OVCA SURFACEOME - 33 Verified Targets (Tier-1 to Tier-3)
@@ -473,6 +477,22 @@ export const SURFACE_PROTEINS: Target[] = [
   // ============================================================================
   ...UNIPORT_SURFACE_PROTEINS.map((p: any) => ({
     // Ensure compatibility with Target interface
+    id: p.id,
+    gene: p.gene,
+    proteinId: p.proteinId,
+    proteinName: p.proteinName,
+    description: p.description,
+    sources: p.sources,
+    membraneEvidence: p.membraneEvidence,
+    priorityScore: p.priorityScore,
+    priorityTier: p.priorityTier,
+  })),
+  // ============================================================================
+  // CANCER SURFACEOME ATLAS - ML-Validated High-Confidence Targets (Hu et al., Nat Cancer 2021)
+  // 100 cancer-relevant proteins with ML confidence > 0.7 from comprehensive surfaceome analysis
+  // Integration of genomic, functional, and drug response data for actionable targets
+  // ============================================================================
+  ...CANCER_SURFACEOME_PROTEINS.map((p: any) => ({
     id: p.id,
     gene: p.gene,
     proteinId: p.proteinId,
