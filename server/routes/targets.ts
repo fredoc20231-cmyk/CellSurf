@@ -367,9 +367,103 @@ export const SURFACE_PROTEINS: Target[] = [
     priorityScore: 5.139,
     priorityTier: "Medium",
   },
+
+  // ============================================================================
+  // IL RECEPTOR SUPERFAMILY - Pan-Cancer Immunology Targets (8 members)
+  // Source: IL-1 superfamily receptor analysis (TCGA multi-cancer, PRECOG framework)
+  // ============================================================================
+
+  {
+    id: "IL1RAP",
+    gene: "IL1RAP",
+    proteinId: "P78632",
+    proteinName: "IL-1 receptor accessory protein (IL-1R3)",
+    description: "Master co-receptor for IL-1β, IL-33, IL-36 signaling. Essential for NF-κB activation in tumor cells and stromal cells. Pan-oncogenic in 11/16 TCGA cancer types. Highest in melanoma (115.3 TPM), OC enriched (85.4 TPM). Phase 1 mAb in development.",
+    sources: ["UniProt", "TCGA", "PRECOG", "GTEx"],
+    membraneEvidence: "Very High",
+    priorityScore: 5.401,
+    priorityTier: "High",
+  },
+  {
+    id: "IL1RL1",
+    gene: "IL1RL1",
+    proteinId: "Q01638",
+    proteinName: "Interleukin-1 receptor-like 1 (ST2 / IL-33 receptor)",
+    description: "Primary IL-33 signaling receptor. Drives Treg and ILC2 expansion in tumor microenvironment. Pro-oncogenic in 10/16 cancers; highest in melanoma (55.2 TPM), OC (38.2 TPM). Context-dependent immune suppression via ST2+ Tregs. Phase 2 antibodies (Itepekimab, AMG 282).",
+    sources: ["UniProt", "TCGA", "PRECOG", "GTEx"],
+    membraneEvidence: "Very High",
+    priorityScore: 5.309,
+    priorityTier: "High",
+  },
+  {
+    id: "IL1R2",
+    gene: "IL1R2",
+    proteinId: "P27930",
+    proteinName: "Interleukin-1 receptor type 2 (CD121b - Decoy receptor)",
+    description: "Decoy receptor that suppresses IL-1R1 signaling by sequestration. Massively upregulated in OC ascites (68.4 TPM, 62% high). Shields tumor from IL-1β immunity. Pancancer: highest in melanoma (88.2 TPM). Preclinical targeting strategies.",
+    sources: ["UniProt", "TCGA", "PRECOG", "GTEx"],
+    membraneEvidence: "Very High",
+    priorityScore: 5.086,
+    priorityTier: "High",
+  },
+  {
+    id: "IL1R1",
+    gene: "IL1R1",
+    proteinId: "P14778",
+    proteinName: "Interleukin-1 receptor type 1 (CD121a)",
+    description: "Canonical IL-1α/β signaling receptor. Drives NF-κB activation, IL-6/IL-8 autocrine loop, EMT, VEGF upregulation. OC: 42.3 TPM, 45% high, HR=1.42 (p=0.038). Pancancer: highest in melanoma (95.4 TPM). Phase 2 therapeutics (Canakinumab). Correlates with platinum resistance.",
+    sources: ["UniProt", "TCGA", "PRECOG", "GTEx"],
+    membraneEvidence: "Very High",
+    priorityScore: 3.858,
+    priorityTier: "High",
+  },
+  {
+    id: "SIGIRR",
+    gene: "SIGIRR",
+    proteinId: "Q8WXH6",
+    proteinName: "Single Ig TIR domain protein (IL-1R8 - Negative regulator)",
+    description: "Tumor suppressor: inhibits MyD88/IRAK downstream of all IL-1R family members. SIGIRR loss = permissive tumor microenvironment. OC: 2.5 TPM, downregulated (logFC=-1.38, p<0.001), protective (HR=0.58, p=0.009). Pancancer: lowest expression in most cancers (prognostic resilience marker).",
+    sources: ["UniProt", "TCGA", "PRECOG", "GTEx"],
+    membraneEvidence: "Very High",
+    priorityScore: 4.45,
+    priorityTier: "Medium",
+  },
+  {
+    id: "IL18R1",
+    gene: "IL18R1",
+    proteinId: "Q13478",
+    proteinName: "Interleukin-18 receptor alpha (CD218a)",
+    description: "Anti-tumorigenic: IL-18R1 high = immune hot tumor. Expressed on NK and CD8+ T cells. Drives IFN-γ production, synergizes with IL-12. OC: 18.5 TPM, protective (HR=0.72, p=0.042). Pancancer: highest in melanoma (88.4 TPM). Immune infiltration marker.",
+    sources: ["UniProt", "TCGA", "PRECOG", "GTEx"],
+    membraneEvidence: "Very High",
+    priorityScore: 1.03,
+    priorityTier: "Medium",
+  },
+  {
+    id: "IL18RAP",
+    gene: "IL18RAP",
+    proteinId: "Q13480",
+    proteinName: "Interleukin-18 receptor accessory protein (IL-18Rβ)",
+    description: "Obligate co-receptor for IL-18 signaling on NK cells and ILC1s. Anti-tumorigenic marker: mirrors IL18R1 prognostic pattern. OC: 14.5 TPM, protective (HR=0.75, p=0.062, ns). Essential for IFN-γ induction in OC TME. Pancancer: highest in melanoma (72.5 TPM).",
+    sources: ["UniProt", "TCGA", "PRECOG", "GTEx"],
+    membraneEvidence: "Very High",
+    priorityScore: 1.045,
+    priorityTier: "Medium",
+  },
+  {
+    id: "IL1RL2",
+    gene: "IL1RL2",
+    proteinId: "Q9NZH6",
+    proteinName: "Interleukin-1 receptor-like 2 (IL-36R / IL-1Rrp2)",
+    description: "IL-36γ signaling receptor: drives Th1/Th17 responses and DC maturation. Predominantly anti-tumorigenic in OC: high expression associated with better prognosis. OC: 22.4 TPM, protective (HR=0.68, p=0.028). Pancancer: highest in melanoma (48.5 TPM). Innate immunity activation marker.",
+    sources: ["UniProt", "TCGA", "PRECOG", "GTEx"],
+    membraneEvidence: "Very High",
+    priorityScore: 1.403,
+    priorityTier: "Medium",
+  },
 ];
 
-export const handleSearchTargets: RequestHandler = (req, res) => {
+export const handleSearchTargets: RequestHandler = async (req, res) => {
   const {
     query = "",
     page = 1,
@@ -378,6 +472,7 @@ export const handleSearchTargets: RequestHandler = (req, res) => {
     sortOrder = "desc",
     minPriority = 0,
     maxPriority = 10,
+    searchRemote = "false",
   } = req.query;
 
   let filtered = SURFACE_PROTEINS.filter((target) => {
@@ -392,6 +487,31 @@ export const handleSearchTargets: RequestHandler = (req, res) => {
 
     return matchesQuery && matchesPriority;
   });
+
+  // If no local results and searchRemote is true, try UniProt
+  if (filtered.length === 0 && searchRemote === "true" && query) {
+    try {
+      const uniprotResults = await searchUniProtCellSurface(query as string);
+      if (uniprotResults.length > 0) {
+        // Convert UniProt results to Target format with default scores
+        const remoteTargets = uniprotResults.map((result) => ({
+          id: result.gene || result.accession,
+          gene: result.gene || result.accession,
+          proteinId: result.accession,
+          proteinName: result.proteinName,
+          description: `${result.proteinName}. UniProt membrane protein (${result.locations.join(", ")}). Not in curated database.`,
+          sources: ["UniProt"],
+          membraneEvidence: "High" as const,
+          priorityScore: 4.0, // Default score for uncurated proteins
+          priorityTier: "Medium" as const,
+        }));
+        filtered = remoteTargets;
+      }
+    } catch (error) {
+      console.error("UniProt search error:", error);
+      // Fall through to return empty results
+    }
+  }
 
   // Sort
   filtered.sort((a, b) => {
@@ -426,6 +546,50 @@ export const handleSearchTargets: RequestHandler = (req, res) => {
 
   res.json(response);
 };
+
+// Helper function to search UniProt for cell surface proteins
+async function searchUniProtCellSurface(
+  query: string,
+  limit: number = 5
+): Promise<Array<{ gene: string; accession: string; proteinName: string; locations: string[] }>> {
+  try {
+    const searchQuery = `(${query}) AND (keyword:"KW-0998")`;
+    const params = new URLSearchParams({
+      query: searchQuery,
+      format: "json",
+      size: limit.toString(),
+      fields: "accession,gene_names,protein_name,organism_name,cc_subcellular_location",
+    });
+
+    const response = await fetch(`https://rest.uniprot.org/uniprotkb/search?${params.toString()}`, {
+      headers: { Accept: "application/json" },
+    });
+
+    if (!response.ok) return [];
+
+    const data = (await response.json()) as any;
+    if (!data.results) return [];
+
+    return data.results
+      .slice(0, limit)
+      .map((entry: any) => {
+        const locations = entry.comments
+          ?.filter((c: any) => c.commentType === "SUBCELLULAR LOCATION")
+          ?.flatMap((c: any) => c.locations?.map((l: any) => l.location?.value || "") || [])
+          ?.filter(Boolean) || ["Cell membrane"];
+
+        return {
+          gene: entry.genes?.[0]?.geneName?.value || entry.accession,
+          accession: entry.accession,
+          proteinName: entry.proteinDescription?.recommendedName?.fullName?.value || "Unknown",
+          locations,
+        };
+      });
+  } catch (error) {
+    console.error("UniProt search failed:", error);
+    return [];
+  }
+}
 
 export const handleGetTarget: RequestHandler = (req, res) => {
   const { geneId } = req.params;

@@ -42,6 +42,15 @@ const TARGETS = [
   { id: 31, gene: "FZD10", name: "Frizzled-10", priority: 5.21 },
   { id: 32, gene: "SLC7A5", name: "LAT1 / SLC7A5", priority: 5.15 },
   { id: 33, gene: "SLC34A2", name: "NaPi2b / SLC34A2", priority: 5.14 },
+  // IL Receptor Superfamily (Pan-Cancer Immunology)
+  { id: 34, gene: "IL1RAP", name: "IL-1 receptor accessory protein", priority: 5.40 },
+  { id: 35, gene: "IL1RL1", name: "ST2 / IL-33 receptor", priority: 5.31 },
+  { id: 36, gene: "IL1R2", name: "IL-1 receptor type 2 (Decoy)", priority: 5.09 },
+  { id: 37, gene: "IL1R1", name: "IL-1 receptor type 1", priority: 3.86 },
+  { id: 38, gene: "SIGIRR", name: "IL-1R8 (Negative regulator)", priority: 4.45 },
+  { id: 39, gene: "IL18R1", name: "IL-18 receptor alpha", priority: 1.03 },
+  { id: 40, gene: "IL18RAP", name: "IL-18 receptor accessory protein", priority: 1.05 },
+  { id: 41, gene: "IL1RL2", name: "IL-36 receptor", priority: 1.40 },
 ];
 
 export default function Index() {
@@ -95,7 +104,7 @@ export default function Index() {
             </h1>
 
             <p className="mb-8 text-lg text-muted-foreground">
-              Identify and prioritize cell surface proteins for therapeutic targets
+              Identify and prioritize cell surface proteins for therapeutic targets. 41+ verified proteins spanning ovarian cancer (33) and pan-cancer immunology (8).
             </p>
 
             <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
@@ -110,7 +119,7 @@ export default function Index() {
                   <div className="relative flex-1">
                     <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                     <Input
-                      placeholder="Search 33 known cell surface proteins (e.g., MUC16, FOLR1, VTCN1, HER2)..."
+                      placeholder="Search 41+ cell surface proteins (e.g., MUC16, FOLR1, IL1RAP, HER2)..."
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       onKeyDown={(e) => e.key === "Enter" && handleSearch()}
@@ -175,7 +184,7 @@ export default function Index() {
               <div className="mx-auto max-w-6xl">
                 <div className="mb-6">
                   <h2 className="text-2xl font-bold">Featured Targets</h2>
-                  <p className="text-sm text-muted-foreground mt-1">Showing top 8 of 33 verified OVCA surface proteins ranked by priority score</p>
+                  <p className="text-sm text-muted-foreground mt-1">41 verified cell surface proteins: 33 OVCA targets + 8 pan-cancer IL receptor superfamily members</p>
                 </div>
                 <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                   {TARGETS.slice(0, 8).map((target) => (

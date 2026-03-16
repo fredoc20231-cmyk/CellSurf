@@ -296,6 +296,183 @@ export default function Docs() {
                 </Card>
               </div>
             </section>
+
+            {/* IL Receptor Pan-Cancer Visualizations */}
+            <section>
+              <h2 className="text-2xl font-bold mb-4">IL Receptor Superfamily - Pan-Cancer Analysis</h2>
+              <p className="text-sm text-muted-foreground mb-4">
+                Comprehensive 16-cancer analysis of IL-1 family signaling (IL-1, IL-33, IL-36) and IL-18 pathways. 8 verified immunology targets with divergent roles: pro-oncogenic (IL1RAP, IL1RL1, IL1R2, IL1R1) vs anti-tumorigenic (IL18R1, IL18RAP, IL1RL2) vs suppressor (SIGIRR).
+              </p>
+              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-base flex items-center gap-2">
+                      <BarChart3 className="h-4 w-4" />
+                      Pan-Cancer Heatmap
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="aspect-square bg-slate-100 dark:bg-slate-800 rounded flex items-center justify-center mb-4">
+                      <img
+                        src="https://cdn.builder.io/api/v1/image/assets%2Fda14c32a03704491b9b339da0a35dca5%2Fa76dde5aa877435caaf1ff6b706b904b?format=webp&width=400&height=600"
+                        alt="Pan-Cancer Heatmap"
+                        className="w-full h-full object-cover rounded"
+                      />
+                    </div>
+                    <p className="text-sm text-muted-foreground">
+                      IL-1 superfamily receptor TPM expression across 16 TCGA cancer types. Shows melanoma high expression context and OC-specific patterns.
+                    </p>
+                  </CardContent>
+                </Card>
+
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-base flex items-center gap-2">
+                      <BarChart3 className="h-4 w-4" />
+                      OC vs Pan-Cancer
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="aspect-square bg-slate-100 dark:bg-slate-800 rounded flex items-center justify-center mb-4">
+                      <img
+                        src="https://cdn.builder.io/api/v1/image/assets%2Fda14c32a03704491b9b339da0a35dca5%2F050f568f186042a1bdf26b10870cf51b?format=webp&width=400&height=600"
+                        alt="OC vs Pan-Cancer"
+                        className="w-full h-full object-cover rounded"
+                      />
+                    </div>
+                    <p className="text-sm text-muted-foreground">
+                      Bubble plot showing OC expression enrichment for each IL receptor. Bubble size = number of tumor types with significant prognostic effect.
+                    </p>
+                  </CardContent>
+                </Card>
+
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-base flex items-center gap-2">
+                      <BarChart3 className="h-4 w-4" />
+                      OC Survival Forest Plot
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="aspect-square bg-slate-100 dark:bg-slate-800 rounded flex items-center justify-center mb-4">
+                      <img
+                        src="https://cdn.builder.io/api/v1/image/assets%2Fda14c32a03704491b9b339da0a35dca5%2Fa89dee08bb7244c2a2e2eff3f66131be?format=webp&width=400&height=600"
+                        alt="OC Survival"
+                        className="w-full h-full object-cover rounded"
+                      />
+                    </div>
+                    <p className="text-sm text-muted-foreground">
+                      Kaplan-Meier overall survival for each IL receptor in HGSOC. Red = poor OS (pro-oncogenic), Blue = good OS (anti-tumorigenic).
+                    </p>
+                  </CardContent>
+                </Card>
+
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-base flex items-center gap-2">
+                      <BarChart3 className="h-4 w-4" />
+                      PRECOG Pan-Cancer Score
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="aspect-square bg-slate-100 dark:bg-slate-800 rounded flex items-center justify-center mb-4">
+                      <img
+                        src="https://cdn.builder.io/api/v1/image/assets%2Fda14c32a03704491b9b339da0a35dca5%2F21bb27361bb94fe49a1dbcc90ef4c89d?format=webp&width=400&height=600"
+                        alt="PRECOG Score"
+                        className="w-full h-full object-cover rounded"
+                      />
+                    </div>
+                    <p className="text-sm text-muted-foreground">
+                      PRECOG z-scores (prognostic effect across 16 cancers). Bubble size = number of significant cancer types.
+                    </p>
+                  </CardContent>
+                </Card>
+
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-base flex items-center gap-2">
+                      <BarChart3 className="h-4 w-4" />
+                      Receptor Complex Architecture
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="aspect-square bg-slate-100 dark:bg-slate-800 rounded flex items-center justify-center mb-4">
+                      <img
+                        src="https://cdn.builder.io/api/v1/image/assets%2Fda14c32a03704491b9b339da0a35dca5%2F6572bec442d2443993819ac2b50b7b62?format=webp&width=400&height=600"
+                        alt="Complex Architecture"
+                        className="w-full h-full object-cover rounded"
+                      />
+                    </div>
+                    <p className="text-sm text-muted-foreground">
+                      IL-1 superfamily receptor complexes: IL-1 complex (pro-oncogenic), IL-33/ST2 complex (context-dependent), IL-36 complex (anti-tumor), IL-18 complex (immune activation).
+                    </p>
+                  </CardContent>
+                </Card>
+
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-base flex items-center gap-2">
+                      <BarChart3 className="h-4 w-4" />
+                      Therapeutic Landscape
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="aspect-square bg-slate-100 dark:bg-slate-800 rounded flex items-center justify-center mb-4">
+                      <img
+                        src="https://cdn.builder.io/api/v1/image/assets%2Fda14c32a03704491b9b339da0a35dca5%2F9078a3f790714b448c502b8b20613cac?format=webp&width=400&height=600"
+                        alt="Drug Landscape"
+                        className="w-full h-full object-cover rounded"
+                      />
+                    </div>
+                    <p className="text-sm text-muted-foreground">
+                      Drug development stage vs functional classification. Border colors indicate tumor role: red (pro-oncogenic), blue (suppressor), orange (context-dependent).
+                    </p>
+                  </CardContent>
+                </Card>
+
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-base flex items-center gap-2">
+                      <BarChart3 className="h-4 w-4" />
+                      TME Cell-Compartment Expression
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="aspect-square bg-slate-100 dark:bg-slate-800 rounded flex items-center justify-center mb-4">
+                      <img
+                        src="https://cdn.builder.io/api/v1/image/assets%2Fda14c32a03704491b9b339da0a35dca5%2F696654d1864c41c0a426d3272977c901?format=webp&width=400&height=600"
+                        alt="TME Context"
+                        className="w-full h-full object-cover rounded"
+                      />
+                    </div>
+                    <p className="text-sm text-muted-foreground">
+                      OC tumor microenvironment cell-type specific expression: IL1RAP on TAMs/CAFs, IL18R1/IL18RAP on NK/T cells, IL1RL1 on ILC2s/Tregs.
+                    </p>
+                  </CardContent>
+                </Card>
+
+                <Card className="md:col-span-2 lg:col-span-1">
+                  <CardHeader>
+                    <CardTitle className="text-base flex items-center gap-2">
+                      <BarChart3 className="h-4 w-4" />
+                      IL-OSTS Summary Score
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="aspect-square bg-slate-100 dark:bg-slate-800 rounded flex items-center justify-center mb-4">
+                      <img
+                        src="https://cdn.builder.io/api/v1/image/assets%2Fda14c32a03704491b9b339da0a35dca5%2Fddec20025ea54d838797e56681867c15?format=webp&width=400&height=600"
+                        alt="IL-OSTS Summary"
+                        className="w-full h-full object-cover rounded"
+                      />
+                    </div>
+                    <p className="text-sm text-muted-foreground">
+                      Comprehensive IL-OSTS ranking (positive = pro-oncogenic, negative = tumor-suppressive). IL1RAP highest oncogenic potential (54.0). SIGIRR protective (-2.85).
+                    </p>
+                  </CardContent>
+                </Card>
+              </div>
+            </section>
           </div>
         </div>
       </div>
