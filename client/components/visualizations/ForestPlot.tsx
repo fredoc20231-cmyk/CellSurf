@@ -12,7 +12,7 @@ export function ForestPlot({ targets, showExport = true }: ForestPlotProps) {
   const ref = useRef<HTMLDivElement>(null);
 
   // Generate mock survival data (HR = hazard ratio, 1.0 = no effect)
-  const plotData = targets.slice(0, 12).map((target) => ({
+  const plotData = targets.slice(0, 10).map((target) => ({
     gene: target.gene,
     hr: 1.0 + (target.priorityScore / 10 - 0.5) * 0.8, // HR between 0.6-1.6
     ciLower: 1.0 + (target.priorityScore / 10 - 0.5) * 0.8 - 0.25,
@@ -36,15 +36,15 @@ export function ForestPlot({ targets, showExport = true }: ForestPlotProps) {
 
   return (
     <Card>
-      <CardHeader>
-        <div className="flex items-center justify-between">
-          <CardTitle>Prognostic Forest Plot - TCGA-OV Survival Analysis</CardTitle>
+      <CardHeader className="space-y-2">
+        <div className="flex items-center justify-between flex-wrap gap-2">
+          <CardTitle className="text-lg md:text-xl">Prognostic Forest Plot - TCGA-OV Survival Analysis</CardTitle>
           {showExport && <ExportButton filename="forest-plot-survival" elementRef={ref} highResolution={true} />}
         </div>
       </CardHeader>
       <CardContent>
-        <div ref={ref} className="bg-white p-4 overflow-auto">
-          <svg width="1200" height="900" viewBox="0 0 1200 900" className="mx-auto" preserveAspectRatio="none">
+        <div ref={ref} className="bg-white p-4 overflow-auto w-full">
+          <svg width="100%" height="auto" viewBox="0 0 1200 1050" preserveAspectRatio="xMidYMid meet" style={{ maxWidth: "100%", display: "block", margin: "0 auto" }}>
             {/* Title */}
             <text x={600} y={40} textAnchor="middle" fontSize={20} fontWeight="bold">
               Hazard Ratio (High vs Low Expression) | Overall Survival
@@ -55,29 +55,29 @@ export function ForestPlot({ targets, showExport = true }: ForestPlotProps) {
               x1={safeReflineX}
               y1={75}
               x2={safeReflineX}
-              y2={720}
+              y2={670}
               stroke="#888"
               strokeWidth={3}
               strokeDasharray="5,5"
             />
 
             {/* X-axis labels */}
-            <text x={isNaN(xToPixel(0.5)) ? 150 : xToPixel(0.5)} y={755} textAnchor="middle" fontSize={16} fontWeight="500">
+            <text x={isNaN(xToPixel(0.5)) ? 150 : xToPixel(0.5)} y={705} textAnchor="middle" fontSize={16} fontWeight="500">
               0.5
             </text>
-            <text x={isNaN(xToPixel(1.0)) ? 450 : xToPixel(1.0)} y={755} textAnchor="middle" fontSize={16} fontWeight="500">
+            <text x={isNaN(xToPixel(1.0)) ? 450 : xToPixel(1.0)} y={705} textAnchor="middle" fontSize={16} fontWeight="500">
               1.0
             </text>
-            <text x={isNaN(xToPixel(2.0)) ? 750 : xToPixel(2.0)} y={755} textAnchor="middle" fontSize={16} fontWeight="500">
+            <text x={isNaN(xToPixel(2.0)) ? 750 : xToPixel(2.0)} y={705} textAnchor="middle" fontSize={16} fontWeight="500">
               2.0
             </text>
 
             {/* X-axis */}
-            <line x1={75} y1={720} x2={750} y2={720} stroke="#000" strokeWidth={3} />
+            <line x1={75} y1={670} x2={950} y2={670} stroke="#000" strokeWidth={3} />
 
             {/* Plot data */}
             {plotData.map((item, i) => {
-              const y = 105 + i * 50;
+              const y = 120 + i * 52;
               const hrX = xToPixel(item.hr);
               const ciLowerX = xToPixel(item.ciLower);
               const ciUpperX = xToPixel(item.ciUpper);
@@ -153,19 +153,19 @@ export function ForestPlot({ targets, showExport = true }: ForestPlotProps) {
               );
             })}
 
-            {/* Legend - Moved below plot */}
+            {/* Legend - Positioned well below plot */}
             <g>
-              <rect x={75} y={750} width={900} height={110} fill="white" stroke="#ccc" rx={4} />
-              <text x={100} y={780} fontSize={16} fontWeight="bold">
+              <rect x={50} y={730} width={1100} height={130} fill="white" stroke="#ddd" strokeWidth={2} rx={6} />
+              <text x={80} y={760} fontSize={18} fontWeight="bold" fill="#000">
                 Legend:
               </text>
-              <circle cx={100} cy={815} r={5} fill="#dc2626" />
-              <text x={120} y={820} fontSize={14}>
-                Poor OS (HR&gt;1, pro-tumorigenic - red dot/bar indicates worse survival for high expressers)
+              <circle cx={85} cy={800} r={6} fill="#dc2626" />
+              <text x={110} y={806} fontSize={14} fill="#000">
+                Poor OS (HR&gt;1, pro-tumorigenic) — Red indicates worse survival for high expressers
               </text>
-              <circle cx={100} cy={850} r={5} fill="#3b82f6" />
-              <text x={120} y={855} fontSize={14}>
-                Good OS (HR&lt;1, anti-tumorigenic - blue dot/bar indicates better survival for high expressers)
+              <circle cx={85} cy={840} r={6} fill="#3b82f6" />
+              <text x={110} y={846} fontSize={14} fill="#000">
+                Good OS (HR&lt;1, anti-tumorigenic) — Blue indicates better survival for high expressers
               </text>
             </g>
           </svg>

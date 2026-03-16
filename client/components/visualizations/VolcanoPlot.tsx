@@ -18,9 +18,9 @@ export function VolcanoPlot({ targets, showExport = true }: VolcanoPlotProps) {
     negLogP: -Math.log10(Math.random() * 0.05 + 0.0001), // -log10 p-value
   })) : [];
 
-  const padding = 90;
-  const width = 1050;
-  const height = 800;
+  const padding = 85;
+  const width = 1000;
+  const height = 700;
 
   // Get axis ranges with safe defaults
   const fcValues = plotData.length > 0 ? plotData.map(d => d.logFC) : [0];
@@ -73,15 +73,15 @@ export function VolcanoPlot({ targets, showExport = true }: VolcanoPlotProps) {
 
   return (
     <Card>
-      <CardHeader>
-        <div className="flex items-center justify-between">
-          <CardTitle>Volcano Plot: Differential Expression (HGSOC vs Normal Ovary)</CardTitle>
-          {showExport && <ExportButton filename="volcano-plot-de" elementRef={ref} />}
+      <CardHeader className="space-y-2">
+        <div className="flex items-center justify-between flex-wrap gap-2">
+          <CardTitle className="text-lg md:text-xl">Volcano Plot: Differential Expression (HGSOC vs Normal Ovary)</CardTitle>
+          {showExport && <ExportButton filename="volcano-plot-de" elementRef={ref} highResolution={true} />}
         </div>
       </CardHeader>
       <CardContent>
-        <div ref={ref} className="bg-white p-4 overflow-auto">
-          <svg width={width} height={height + 120} viewBox={`0 0 ${width} ${height + 120}`} className="mx-auto">
+        <div ref={ref} className="bg-white p-4 overflow-auto w-full">
+          <svg width="100%" height="auto" viewBox={`0 0 ${width} ${height + 250}`} preserveAspectRatio="xMidYMid meet" style={{ maxWidth: "100%", display: "block", margin: "0 auto" }}>
             {/* Title */}
             <text x={width / 2} y="40" textAnchor="middle" fontSize="20" fontWeight="bold">
               Fold Change (log2) vs Adjusted P-Value (-log10)
@@ -166,11 +166,11 @@ export function VolcanoPlot({ targets, showExport = true }: VolcanoPlotProps) {
             })}
 
             {/* Axes */}
-            <line x1={padding} y1={height - padding} x2={width - padding} y2={height - padding} stroke="#000" strokeWidth="2" />
-            <line x1={padding} y1={padding} x2={padding} y2={height - padding} stroke="#000" strokeWidth="2" />
+            <line x1={padding} y1={height - padding} x2={width - padding} y2={height - padding} stroke="#000" strokeWidth="3" />
+            <line x1={padding} y1={padding} x2={padding} y2={height - padding} stroke="#000" strokeWidth="3" />
 
             {/* Axis labels */}
-            <text x={width / 2} y={height + 20} textAnchor="middle" fontSize="18" fontWeight="500">
+            <text x={width / 2} y={height + 45} textAnchor="middle" fontSize="18" fontWeight="bold" fill="#000">
               log2(Fold Change)
             </text>
             <text
@@ -225,14 +225,20 @@ export function VolcanoPlot({ targets, showExport = true }: VolcanoPlotProps) {
               );
             })}
 
-            {/* Legend - Moved below plot */}
+            {/* Legend - Positioned well below plot */}
             <g>
-              <rect x="50" y={height + 20} width={width - 100} height="90" fill="white" stroke="#ccc" rx="4" />
-              <text x="70" y={height + 50} fontSize="16" fontWeight="bold">
-                Legend: Colored by Priority Tier | Filled circle = Significant targets
+              <rect x={30} y={height + 50} width={width - 60} height={170} fill="white" stroke="#ddd" strokeWidth={2} rx={6} />
+              <text x={60} y={height + 80} fontSize={18} fontWeight="bold" fill="#000">
+                Legend:
               </text>
-              <text x="70" y={height + 80} fontSize="14" fill="#666">
-                Red region: Upregulated in tumors | Blue region: Downregulated | Dashed lines: FC threshold and p-value threshold
+              <text x={60} y={height + 110} fontSize={14} fill="#000">
+                <tspan fontWeight="bold">Point Coloring:</tspan> Purple = Premium, Blue = High, Orange = Medium, Gray = Low priority
+              </text>
+              <text x={60} y={height + 140} fontSize={14} fill="#000">
+                <tspan fontWeight="bold">Regions:</tspan> Red = Upregulated in tumors | Blue = Downregulated | Dashed lines = FC and p-value thresholds
+              </text>
+              <text x={60} y={height + 170} fontSize={14} fill="#000">
+                <tspan fontWeight="bold">Points:</tspan> Larger filled circles = Statistically significant (p&lt;0.05 and |logFC|&gt;1)
               </text>
             </g>
           </svg>
