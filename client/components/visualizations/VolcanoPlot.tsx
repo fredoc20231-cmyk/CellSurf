@@ -62,7 +62,7 @@ export function VolcanoPlot({ targets, showExport = true }: VolcanoPlotProps) {
       </CardHeader>
       <CardContent>
         <div ref={ref} className="bg-white p-8">
-          <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} className="mx-auto">
+          <svg width={width} height={height + 80} viewBox={`0 0 ${width} ${height + 80}`} className="mx-auto">
             {/* Title */}
             <text x={width / 2} y="25" textAnchor="middle" fontSize="13" fontWeight="bold">
               Fold Change (log2) vs Adjusted P-Value (-log10)
@@ -193,27 +193,14 @@ export function VolcanoPlot({ targets, showExport = true }: VolcanoPlotProps) {
               </g>
             ))}
 
-            {/* Legend */}
+            {/* Legend - Moved below plot */}
             <g>
-              <rect x={width - 200} y="50" width="180" height="140" fill="white" stroke="#ccc" rx="4" />
-              <text x={width - 190} y="70" fontSize="11" fontWeight="bold">
-                Priority Tier
+              <rect x="50" y={height + 10} width={width - 100} height="60" fill="white" stroke="#ccc" rx="4" />
+              <text x="70" y={height + 30} fontSize="11" fontWeight="bold">
+                Legend: Colored by Priority Tier | Filled circle = Significant targets
               </text>
-              {[
-                { label: "Premium", color: "#9333ea" },
-                { label: "High", color: "#3b82f6" },
-                { label: "Medium", color: "#f59e0b" },
-                { label: "Low", color: "#d1d5db" },
-              ].map((item, i) => (
-                <g key={item.label}>
-                  <circle cx={width - 180} cy={90 + i * 20} r="3" fill={item.color} />
-                  <text x={width - 165} y={95 + i * 20} fontSize="10">
-                    {item.label}
-                  </text>
-                </g>
-              ))}
-              <text x={width - 190} y="165" fontSize="9" fill="#666">
-                • = Significant target
+              <text x="70" y={height + 50} fontSize="10" fill="#666">
+                Red region: Upregulated in tumors | Blue region: Downregulated | Dashed lines: FC threshold and p-value threshold
               </text>
             </g>
           </svg>

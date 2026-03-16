@@ -42,7 +42,7 @@ export function ForestPlot({ targets, showExport = true }: ForestPlotProps) {
       </CardHeader>
       <CardContent>
         <div ref={ref} className="bg-white p-8">
-          <svg width="800" height="500" viewBox="0 0 800 500" className="mx-auto">
+          <svg width="800" height="580" viewBox="0 0 800 580" className="mx-auto">
             {/* Title */}
             <text x="400" y="25" textAnchor="middle" fontSize="14" fontWeight="bold">
               Hazard Ratio (High vs Low Expression) | Overall Survival
@@ -146,16 +146,19 @@ export function ForestPlot({ targets, showExport = true }: ForestPlotProps) {
               );
             })}
 
-            {/* Legend */}
+            {/* Legend - Moved below plot */}
             <g>
-              <rect x="100" y="420" width="300" height="50" fill="white" stroke="#ccc" rx="4" />
-              <circle cx="115" cy="437" r="3" fill="#dc2626" />
-              <text x="125" y="442" fontSize="11">
-                Poor OS (HR&gt;1, pro-tumorigenic)
+              <rect x="50" y="500" width="700" height="70" fill="white" stroke="#ccc" rx="4" />
+              <text x="70" y="520" fontSize="12" fontWeight="bold">
+                Legend:
               </text>
-              <circle cx="115" cy="460" r="3" fill="#3b82f6" />
-              <text x="125" y="465" fontSize="11">
-                Good OS (HR&lt;1, anti-tumorigenic)
+              <circle cx="70" cy="537" r="3" fill="#dc2626" />
+              <text x="80" y="542" fontSize="11">
+                Poor OS (HR&gt;1, pro-tumorigenic - red dot/bar indicates worse survival for high expressers)
+              </text>
+              <circle cx="70" cy="555" r="3" fill="#3b82f6" />
+              <text x="80" y="560" fontSize="11">
+                Good OS (HR&lt;1, anti-tumorigenic - blue dot/bar indicates better survival for high expressers)
               </text>
             </g>
           </svg>

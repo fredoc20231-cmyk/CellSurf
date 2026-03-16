@@ -9,19 +9,22 @@ import {
   ForestPlot,
   VolcanoPlot,
 } from "@/components/visualizations";
-import { BarChart3, Download, FileDown, Image } from "lucide-react";
+import { BarChart3, Download, FileDown, Image, Search } from "lucide-react";
 import { SearchResponse } from "@shared/api";
+import { Input } from "@/components/ui/input";
 
 export default function Visualizations() {
   const [exportFormat, setExportFormat] = useState<"png" | "svg">("png");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [analysisMode, setAnalysisMode] = useState<"pan-cancer" | "search-results">("pan-cancer");
 
   const { data, isLoading } = useQuery({
-    queryKey: ["targets-visualizations"],
+    queryKey: ["targets-visualizations", searchQuery, analysisMode],
     queryFn: async () => {
       const params = new URLSearchParams({
-        query: "",
+        query: searchQuery || "",
         page: "1",
-        limit: "50",
+        limit: "100",
         sortBy: "priority",
         sortOrder: "desc",
       });
@@ -32,6 +35,7 @@ export default function Visualizations() {
   });
 
   const targets = data?.targets || [];
+  const displayTargets = searchQuery && analysisMode === "search-results" ? targets : data?.targets || [];
 
   return (
     <Layout>
@@ -49,8 +53,73 @@ export default function Visualizations() {
               Interactive, high-resolution figures for research publication and presentation
             </p>
 
+            {/* Search & Analysis Mode */}
+            <div className="space-y-4 mb-6">
+              <div>
+                <label className="text-sm font-medium mb-2 block">
+                  Filter Visualizations by Protein
+                </label>
+                <div className="flex gap-2">
+                  <div className="relative flex-1">
+                    <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                    <Input
+                      placeholder="Search gene name or protein (e.g., MUC16, IL1RAP)..."
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      className="pl-10"
+                    />
+                  </div>
+                  {searchQuery && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        setSearchQuery("");
+                        setAnalysisMode("pan-cancer");
+                      }}
+                    >
+                      Clear
+                    </Button>
+                  )}
+                </div>
+              </div>
+
+              {/* Visualization Mode Toggle */}
+              <div>
+                <label className="text-sm font-medium mb-2 block">
+                  Visualization Context
+                </label>
+                <div className="flex gap-2">
+                  <Button
+                    size="sm"
+                    variant={analysisMode === "pan-cancer" ? "default" : "outline"}
+                    onClick={() => {
+                      setAnalysisMode("pan-cancer");
+                      setSearchQuery("");
+                    }}
+                  >
+                    Pan-Cancer Analysis
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant={
+                      analysisMode === "search-results" && searchQuery
+                        ? "default"
+                        : "outline"
+                    }
+                    onClick={() => {
+                      setAnalysisMode("search-results");
+                    }}
+                    disabled={!searchQuery}
+                  >
+                    Searched Proteins ({targets.length})
+                  </Button>
+                </div>
+              </div>
+            </div>
+
             {/* Export Controls */}
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 border-t pt-4">
               <span className="text-sm font-medium">Export Format:</span>
               <div className="flex gap-2">
                 <Button
@@ -73,7 +142,9 @@ export default function Visualizations() {
                 </Button>
               </div>
               <div className="ml-auto text-xs text-muted-foreground">
-                Resolution: 2x (publication quality) • PNG for embedding • SVG for editing
+                {analysisMode === "search-results" && searchQuery
+                  ? `Showing ${targets.length} searched proteins`
+                  : "Pan-cancer view (all 41 verified proteins)"}
               </div>
             </div>
           </div>
@@ -105,9 +176,20 @@ export default function Visualizations() {
               </div>
             ) : (
               <div className="space-y-8">
+                {/* Context Indicator */}
+                {searchQuery && analysisMode === "search-results" && (
+                  <Card className="bg-blue-50 dark:bg-blue-950 border-blue-200 dark:border-blue-800">
+                    <CardContent className="pt-6">
+                      <p className="text-sm text-blue-900 dark:text-blue-200">
+                        📊 <strong>Filtered View:</strong> Showing visualizations for {targets.length} searched protein{targets.length !== 1 ? "s" : ""}: {targets.slice(0, 5).map(t => t.gene).join(", ")}{targets.length > 5 ? "..." : ""}
+                      </p>
+                    </CardContent>
+                  </Card>
+                )}
+
                 {/* Priority Matrix */}
                 <div>
-                  <PriorityMatrix targets={targets} showExport={true} />
+                  <PriorityMatrix targets={displayTargets} showExport={true} />
                   <div className="mt-4 p-4 bg-slate-50 dark:bg-slate-900 rounded text-xs space-y-2">
                     <h4 className="font-semibold">Publication Tips:</h4>
                     <p>
@@ -121,13 +203,13 @@ export default function Visualizations() {
 
                 {/* Tissue Expression Heatmap */}
                 <div>
-                  <TissueHeatmap targets={targets} showExport={true} />
+                  <TissueHeatmap targets={displayTargets} showExport={true} />
                   <div className="mt-4 p-4 bg-slate-50 dark:bg-slate-900 rounded text-xs space-y-2">
                     <h4 className="font-semibold">Publication Tips:</h4>
                     <p>
-                      Expression heatmap showing normalized log2 TPM values across normal tissues (GTEx) and OVCA tumors. 
-                      Color intensity indicates expression level (dark blue=high, white=absent). Useful for demonstrating 
-                      tissue-enriched or restricted expression patterns. Include figure legend describing normalization method 
+                      Expression heatmap showing normalized log2 TPM values across normal tissues (GTEx) and OVCA tumors.
+                      Color intensity indicates expression level (dark blue=high, white=absent). Useful for demonstrating
+                      tissue-enriched or restricted expression patterns. Include figure legend describing normalization method
                       and statistical approach. Suitable for: Main results, Supplementary data, Methods validation.
                     </p>
                   </div>
@@ -135,14 +217,14 @@ export default function Visualizations() {
 
                 {/* Survival Forest Plot */}
                 <div>
-                  <ForestPlot targets={targets} showExport={true} />
+                  <ForestPlot targets={displayTargets} showExport={true} />
                   <div className="mt-4 p-4 bg-slate-50 dark:bg-slate-900 rounded text-xs space-y-2">
                     <h4 className="font-semibold">Publication Tips:</h4>
                     <p>
-                      Forest plot showing hazard ratios (HR) with 95% confidence intervals for overall survival. 
-                      Red dots/bars = poor OS (HR&gt;1, pro-tumorigenic). Blue dots/bars = good OS (HR&lt;1, anti-tumorigenic). 
-                      The vertical dashed line at HR=1 indicates no effect. Point position relative to this line shows magnitude 
-                      and direction of effect. Include p-values or significance stars. Suitable for: Main results, Prognostic 
+                      Forest plot showing hazard ratios (HR) with 95% confidence intervals for overall survival.
+                      Red dots/bars = poor OS (HR&gt;1, pro-tumorigenic). Blue dots/bars = good OS (HR&lt;1, anti-tumorigenic).
+                      The vertical dashed line at HR=1 indicates no effect. Point position relative to this line shows magnitude
+                      and direction of effect. Include p-values or significance stars. Suitable for: Main results, Prognostic
                       signature papers, Cancer biology journals.
                     </p>
                   </div>
@@ -150,7 +232,7 @@ export default function Visualizations() {
 
                 {/* Volcano Plot */}
                 <div>
-                  <VolcanoPlot targets={targets} showExport={true} />
+                  <VolcanoPlot targets={displayTargets} showExport={true} />
                   <div className="mt-4 p-4 bg-slate-50 dark:bg-slate-900 rounded text-xs space-y-2">
                     <h4 className="font-semibold">Publication Tips:</h4>
                     <p>
@@ -171,10 +253,12 @@ export default function Visualizations() {
                 <CardTitle className="text-base">Figure Generation Statistics</CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="grid gap-4 md:grid-cols-3">
+                <div className="grid gap-4 md:grid-cols-4">
                   <div>
-                    <p className="text-2xl font-bold text-primary">{targets.length}</p>
-                    <p className="text-sm text-muted-foreground">Targets Analyzed</p>
+                    <p className="text-2xl font-bold text-primary">{displayTargets.length}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {analysisMode === "search-results" && searchQuery ? "Searched Targets" : "All Targets"}
+                    </p>
                   </div>
                   <div>
                     <p className="text-2xl font-bold text-primary">4</p>
@@ -183,6 +267,10 @@ export default function Visualizations() {
                   <div>
                     <p className="text-2xl font-bold text-primary">2x</p>
                     <p className="text-sm text-muted-foreground">Export Resolution</p>
+                  </div>
+                  <div>
+                    <p className="text-2xl font-bold text-primary">{analysisMode === "search-results" && searchQuery ? "Dynamic" : "Static"}</p>
+                    <p className="text-sm text-muted-foreground">Chart Updates</p>
                   </div>
                 </div>
               </CardContent>
