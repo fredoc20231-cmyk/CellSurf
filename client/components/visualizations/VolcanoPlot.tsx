@@ -12,27 +12,36 @@ export function VolcanoPlot({ targets, showExport = true }: VolcanoPlotProps) {
   const ref = useRef<HTMLDivElement>(null);
 
   // Generate mock DE data
-  const plotData = targets.map((target) => ({
+  const plotData = targets.length > 0 ? targets.map((target) => ({
     gene: target.gene,
     logFC: (target.priorityScore / 10 - 0.5) * 8, // -4 to +4 log2 fold change
     negLogP: -Math.log10(Math.random() * 0.05 + 0.0001), // -log10 p-value
-  }));
+  })) : [];
 
   const padding = 90;
   const width = 1050;
   const height = 800;
 
-  // Get axis ranges
-  const minFC = Math.min(...plotData.map(d => d.logFC));
-  const maxFC = Math.max(...plotData.map(d => d.logFC));
-  const maxP = Math.max(...plotData.map(d => d.negLogP));
+  // Get axis ranges with safe defaults
+  const fcValues = plotData.length > 0 ? plotData.map(d => d.logFC) : [0];
+  const pValues = plotData.length > 0 ? plotData.map(d => d.negLogP) : [0];
+
+  const minFC = Math.min(...fcValues);
+  const maxFC = Math.max(...fcValues);
+  const maxP = Math.max(...pValues);
+
+  // Handle edge case where all values are the same
+  const fcRange = Math.max(maxFC - minFC, 0.1);
+  const pRange = Math.max(maxP, 0.1);
 
   const xScale = (fc: number) => {
-    return padding + ((fc - minFC) / (maxFC - minFC)) * (width - 2 * padding);
+    const result = padding + ((fc - minFC) / fcRange) * (width - 2 * padding);
+    return isNaN(result) ? padding : result;
   };
 
   const yScale = (p: number) => {
-    return height - padding - (p / maxP) * (height - 2 * padding);
+    const result = height - padding - (p / pRange) * (height - 2 * padding);
+    return isNaN(result) ? height - padding : result;
   };
 
   // Significance thresholds
@@ -127,6 +136,11 @@ export function VolcanoPlot({ targets, showExport = true }: VolcanoPlotProps) {
               const isSig =
                 Math.abs(data.logFC) > fcThreshold && data.negLogP > pThreshold;
 
+              // Skip rendering if coordinates are invalid
+              if (isNaN(x) || isNaN(y) || !isFinite(x) || !isFinite(y)) {
+                return null;
+              }
+
               return (
                 <circle
                   key={`point-${i}`}
@@ -161,37 +175,45 @@ export function VolcanoPlot({ targets, showExport = true }: VolcanoPlotProps) {
             </text>
 
             {/* Tick marks and labels */}
-            {[-4, -2, 0, 2, 4].map((fc) => (
-              <g key={`tick-x-${fc}`}>
-                <line
-                  x1={xScale(fc)}
-                  y1={height - padding}
-                  x2={xScale(fc)}
-                  y2={height - padding + 8}
-                  stroke="#000"
-                  strokeWidth="2"
-                />
-                <text x={xScale(fc)} y={height - padding + 25} textAnchor="middle" fontSize="14">
-                  {fc}
-                </text>
-              </g>
-            ))}
+            {[-4, -2, 0, 2, 4].map((fc) => {
+              const xVal = xScale(fc);
+              if (isNaN(xVal) || !isFinite(xVal)) return null;
+              return (
+                <g key={`tick-x-${fc}`}>
+                  <line
+                    x1={xVal}
+                    y1={height - padding}
+                    x2={xVal}
+                    y2={height - padding + 8}
+                    stroke="#000"
+                    strokeWidth="2"
+                  />
+                  <text x={xVal} y={height - padding + 25} textAnchor="middle" fontSize="14">
+                    {fc}
+                  </text>
+                </g>
+              );
+            })}
 
-            {[0, 2, 4, 6, 8].map((p) => (
-              <g key={`tick-y-${p}`}>
-                <line
-                  x1={padding - 8}
-                  y1={yScale(p)}
-                  x2={padding}
-                  y2={yScale(p)}
-                  stroke="#000"
-                  strokeWidth="2"
-                />
-                <text x={padding - 15} y={yScale(p) + 6} textAnchor="end" fontSize="14">
-                  {p}
-                </text>
-              </g>
-            ))}
+            {[0, 2, 4, 6, 8].map((p) => {
+              const yVal = yScale(p);
+              if (isNaN(yVal) || !isFinite(yVal)) return null;
+              return (
+                <g key={`tick-y-${p}`}>
+                  <line
+                    x1={padding - 8}
+                    y1={yVal}
+                    x2={padding}
+                    y2={yVal}
+                    stroke="#000"
+                    strokeWidth="2"
+                  />
+                  <text x={padding - 15} y={yVal + 6} textAnchor="end" fontSize="14">
+                    {p}
+                  </text>
+                </g>
+              );
+            })}
 
             {/* Legend - Moved below plot */}
             <g>
