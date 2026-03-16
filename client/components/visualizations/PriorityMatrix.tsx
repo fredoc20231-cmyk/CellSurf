@@ -163,7 +163,7 @@ export function PriorityMatrix({ targets, showExport = true }: PriorityMatrixPro
             </text>
 
             {/* Data points */}
-            {plotData.map((target) => {
+            {plotData.map((target, idx) => {
               const x = xPixel(target.xNorm);
               const y = yPixel(target.yNorm);
               const radius = 25 + (target.priorityScore / maxScore) * 30; // Scale bubble size
@@ -173,7 +173,7 @@ export function PriorityMatrix({ targets, showExport = true }: PriorityMatrixPro
               }
 
               return (
-                <g key={target.id} title={`${target.gene}: Score ${target.priorityScore.toFixed(1)}`}>
+                <g key={`${target.id}-${idx}`} title={`${target.gene}: Score ${target.priorityScore.toFixed(1)}`}>
                   <circle
                     cx={x}
                     cy={y}

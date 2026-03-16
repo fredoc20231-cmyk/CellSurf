@@ -503,7 +503,10 @@ export const SURFACE_PROTEINS: Target[] = [
     priorityScore: p.priorityScore,
     priorityTier: p.priorityTier,
   })),
-];
+].filter((protein, index, self) => {
+  // Remove duplicates: keep first occurrence of each protein ID
+  return index === self.findIndex((p) => p.id === protein.id);
+});
 
 export const handleSearchTargets: RequestHandler = async (req, res) => {
   const {
