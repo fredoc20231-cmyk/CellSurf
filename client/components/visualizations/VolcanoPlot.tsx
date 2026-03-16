@@ -48,6 +48,16 @@ export function VolcanoPlot({ targets, showExport = true }: VolcanoPlotProps) {
   const fcThreshold = 1.0; // log2FC > 1 is significant
   const pThreshold = -Math.log10(0.05); // p < 0.05
 
+  // Safe scale values for reference lines and regions
+  const xScaleFcThreshold = xScale(fcThreshold);
+  const xScaleNegFcThreshold = xScale(-fcThreshold);
+  const yScalePThreshold = yScale(pThreshold);
+
+  // Ensure values are safe to use
+  const safeXScaleFcThreshold = isNaN(xScaleFcThreshold) ? padding : xScaleFcThreshold;
+  const safeXScaleNegFcThreshold = isNaN(xScaleNegFcThreshold) ? padding : xScaleNegFcThreshold;
+  const safeYScalePThreshold = isNaN(yScalePThreshold) ? height - padding : yScalePThreshold;
+
   const getTierColor = (tier: string) => {
     switch (tier) {
       case "Premium":
@@ -80,10 +90,10 @@ export function VolcanoPlot({ targets, showExport = true }: VolcanoPlotProps) {
             {/* Significance regions shading */}
             {/* Upregulated significant region */}
             <rect
-              x={xScale(fcThreshold)}
+              x={safeXScaleFcThreshold}
               y="0"
-              width={width - padding - xScale(fcThreshold)}
-              height={height - padding - yScale(pThreshold)}
+              width={Math.max(0, width - padding - safeXScaleFcThreshold)}
+              height={Math.max(0, height - padding - safeYScalePThreshold)}
               fill="#fecaca"
               opacity="0.1"
             />
@@ -91,8 +101,8 @@ export function VolcanoPlot({ targets, showExport = true }: VolcanoPlotProps) {
             <rect
               x={padding}
               y="0"
-              width={xScale(-fcThreshold) - padding}
-              height={height - padding - yScale(pThreshold)}
+              width={Math.max(0, safeXScaleNegFcThreshold - padding)}
+              height={Math.max(0, height - padding - safeYScalePThreshold)}
               fill="#bfdbfe"
               opacity="0.1"
             />
@@ -100,18 +110,18 @@ export function VolcanoPlot({ targets, showExport = true }: VolcanoPlotProps) {
             {/* Reference lines */}
             {/* FC thresholds */}
             <line
-              x1={xScale(fcThreshold)}
+              x1={safeXScaleFcThreshold}
               y1="0"
-              x2={xScale(fcThreshold)}
+              x2={safeXScaleFcThreshold}
               y2={height - padding}
               stroke="#888"
               strokeWidth="2"
               strokeDasharray="4,4"
             />
             <line
-              x1={xScale(-fcThreshold)}
+              x1={safeXScaleNegFcThreshold}
               y1="0"
-              x2={xScale(-fcThreshold)}
+              x2={safeXScaleNegFcThreshold}
               y2={height - padding}
               stroke="#888"
               strokeWidth="2"
@@ -120,9 +130,9 @@ export function VolcanoPlot({ targets, showExport = true }: VolcanoPlotProps) {
             {/* P-value threshold */}
             <line
               x1={padding}
-              y1={yScale(pThreshold)}
+              y1={safeYScalePThreshold}
               x2={width - padding}
-              y2={yScale(pThreshold)}
+              y2={safeYScalePThreshold}
               stroke="#888"
               strokeWidth="2"
               strokeDasharray="4,4"

@@ -27,10 +27,12 @@ export function ForestPlot({ targets, showExport = true }: ForestPlotProps) {
 
   const xToPixel = (value: number) => {
     const log = logScale(value);
-    return ((log - minLog) / range) * 600 + 150; // Increased range for larger SVG
+    const result = ((log - minLog) / range) * 600 + 150; // Increased range for larger SVG
+    return isNaN(result) ? 150 : result; // Safe default if NaN
   };
 
   const reflineX = xToPixel(1.0); // HR = 1 (no effect)
+  const safeReflineX = isNaN(reflineX) ? 150 : reflineX;
 
   return (
     <Card>
@@ -50,9 +52,9 @@ export function ForestPlot({ targets, showExport = true }: ForestPlotProps) {
 
             {/* Reference line at HR=1 */}
             <line
-              x1={reflineX}
+              x1={safeReflineX}
               y1={75}
-              x2={reflineX}
+              x2={safeReflineX}
               y2={720}
               stroke="#888"
               strokeWidth={3}
@@ -60,13 +62,13 @@ export function ForestPlot({ targets, showExport = true }: ForestPlotProps) {
             />
 
             {/* X-axis labels */}
-            <text x={xToPixel(0.5)} y={755} textAnchor="middle" fontSize={16} fontWeight="500">
+            <text x={isNaN(xToPixel(0.5)) ? 150 : xToPixel(0.5)} y={755} textAnchor="middle" fontSize={16} fontWeight="500">
               0.5
             </text>
-            <text x={xToPixel(1.0)} y={755} textAnchor="middle" fontSize={16} fontWeight="500">
+            <text x={isNaN(xToPixel(1.0)) ? 450 : xToPixel(1.0)} y={755} textAnchor="middle" fontSize={16} fontWeight="500">
               1.0
             </text>
-            <text x={xToPixel(2.0)} y={755} textAnchor="middle" fontSize={16} fontWeight="500">
+            <text x={isNaN(xToPixel(2.0)) ? 750 : xToPixel(2.0)} y={755} textAnchor="middle" fontSize={16} fontWeight="500">
               2.0
             </text>
 
@@ -81,6 +83,11 @@ export function ForestPlot({ targets, showExport = true }: ForestPlotProps) {
               const ciUpperX = xToPixel(item.ciUpper);
               const isProtective = item.hr < 1.0;
               const color = isProtective ? "#3b82f6" : "#dc2626";
+
+              // Skip rendering if coordinates are invalid
+              if (isNaN(hrX) || isNaN(ciLowerX) || isNaN(ciUpperX) || !isFinite(hrX) || !isFinite(ciLowerX) || !isFinite(ciUpperX)) {
+                return null;
+              }
 
               return (
                 <g key={`plot-${i}`}>
