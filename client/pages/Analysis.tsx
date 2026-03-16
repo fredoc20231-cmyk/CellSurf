@@ -5,8 +5,9 @@ import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { BarChart3, TrendingUp, Target, Zap } from "lucide-react";
+import { BarChart3, TrendingUp, Target, Zap, Image } from "lucide-react";
 import { SearchResponse } from "@shared/api";
+import { ForestPlot, VolcanoPlot } from "@/components/visualizations";
 
 export default function Analysis() {
   const navigate = useNavigate();
@@ -248,78 +249,52 @@ export default function Analysis() {
           </div>
         </div>
 
-        {/* Research Visualizations */}
-        <div className="px-4 py-8">
+        {/* Publication-Quality Interactive Visualizations */}
+        <div className="border-t px-4 py-8">
           <div className="mx-auto max-w-6xl">
-            <h2 className="text-xl font-bold mb-4">Research-Based Evidence</h2>
-            <p className="text-sm text-muted-foreground mb-6">
-              Visualizations from comprehensive OVCA surface proteome analysis across 33 verified cell surface proteins
-            </p>
-            <div className="grid gap-6 md:grid-cols-2">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-sm">Priority Matrix</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <img
-                    src="https://cdn.builder.io/api/v1/image/assets%2Fda14c32a03704491b9b339da0a35dca5%2F3386db39e7a943c9a90c5e1fd4c8c80e?format=webp&width=500"
-                    alt="Priority Matrix"
-                    className="w-full rounded"
-                  />
-                  <p className="text-xs text-muted-foreground mt-4">
-                    Multi-dimensional scoring combining expression magnitude, surface confidence, druggability, and prognostic impact.
-                  </p>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-sm">Prognostic Impact</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <img
-                    src="https://cdn.builder.io/api/v1/image/assets%2Fda14c32a03704491b9b339da0a35dca5%2F4894bac0258245f4951669d5842de75f?format=webp&width=500"
-                    alt="Forest Plot"
-                    className="w-full rounded"
-                  />
-                  <p className="text-xs text-muted-foreground mt-4">
-                    Kaplan-Meier overall survival analysis showing hazard ratios with confidence intervals (TCGA-OV cohort).
-                  </p>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-sm">Tissue Specificity</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <img
-                    src="https://cdn.builder.io/api/v1/image/assets%2Fda14c32a03704491b9b339da0a35dca5%2F90e5781de05a4abe8f37bd3b1e3227e0?format=webp&width=500"
-                    alt="Tissue Specificity"
-                    className="w-full rounded"
-                  />
-                  <p className="text-xs text-muted-foreground mt-4">
-                    Gynecological tissue enrichment patterns showing fallopian tube and ovarian cancer specificity.
-                  </p>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-sm">Drug Landscape</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <img
-                    src="https://cdn.builder.io/api/v1/image/assets%2Fda14c32a03704491b9b339da0a35dca5%2F809e38be282c4afbb617ebe3beb5f863?format=webp&width=500"
-                    alt="Drug Landscape"
-                    className="w-full rounded"
-                  />
-                  <p className="text-xs text-muted-foreground mt-4">
-                    Therapeutic modalities (ADC, CAR-T, mAb, bispecific, SMI) across clinical development stages.
-                  </p>
-                </CardContent>
-              </Card>
+            <div className="mb-6">
+              <h2 className="text-xl font-bold flex items-center gap-2 mb-2">
+                <Image className="h-5 w-5" />
+                Publication-Quality Visualizations
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                Interactive, high-resolution figures with export capabilities (PNG, SVG). Download figures for presentations, publications, and reports.
+              </p>
             </div>
+
+            {isLoading ? (
+              <div className="space-y-6">
+                {[...Array(2)].map((_, i) => (
+                  <div key={i} className="h-96 animate-pulse rounded bg-muted" />
+                ))}
+              </div>
+            ) : (
+              <div className="space-y-6">
+                <div>
+                  <ForestPlot targets={targets} showExport={true} />
+                </div>
+                <div>
+                  <VolcanoPlot targets={targets} showExport={true} />
+                </div>
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-sm flex items-center gap-2">
+                      <BarChart3 className="h-4 w-4" />
+                      More Visualizations Available
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-sm text-muted-foreground mb-4">
+                      Visit the Visualizations page for additional publication-quality figures including priority matrix,
+                      tissue expression heatmap, and pan-cancer analysis.
+                    </p>
+                    <Button asChild>
+                      <a href="/visualizations">View All Visualizations</a>
+                    </Button>
+                  </CardContent>
+                </Card>
+              </div>
+            )}
           </div>
         </div>
       </div>
