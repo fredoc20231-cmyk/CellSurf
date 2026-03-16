@@ -44,34 +44,34 @@ export function ForestPlot({ targets, showExport = true }: ForestPlotProps) {
         <div ref={ref} className="bg-white p-8">
           <svg width="800" height="580" viewBox="0 0 800 580" className="mx-auto">
             {/* Title */}
-            <text x="400" y="25" textAnchor="middle" fontSize="14" fontWeight="bold">
+            <text x={400} y={25} textAnchor="middle" fontSize={14} fontWeight="bold">
               Hazard Ratio (High vs Low Expression) | Overall Survival
             </text>
 
             {/* Reference line at HR=1 */}
             <line
               x1={reflineX}
-              y1="50"
+              y1={50}
               x2={reflineX}
-              y2="480"
+              y2={480}
               stroke="#888"
-              strokeWidth="2"
+              strokeWidth={2}
               strokeDasharray="5,5"
             />
 
             {/* X-axis labels */}
-            <text x={xToPixel(0.5)} y="495" textAnchor="middle" fontSize="11" fontWeight="500">
+            <text x={xToPixel(0.5)} y={495} textAnchor="middle" fontSize={11} fontWeight="500">
               0.5
             </text>
-            <text x={xToPixel(1.0)} y="495" textAnchor="middle" fontSize="11" fontWeight="500">
+            <text x={xToPixel(1.0)} y={495} textAnchor="middle" fontSize={11} fontWeight="500">
               1.0
             </text>
-            <text x={xToPixel(2.0)} y="495" textAnchor="middle" fontSize="11" fontWeight="500">
+            <text x={xToPixel(2.0)} y={495} textAnchor="middle" fontSize={11} fontWeight="500">
               2.0
             </text>
 
             {/* X-axis */}
-            <line x1="50" y1="480" x2="750" y2="480" stroke="#000" strokeWidth="2" />
+            <line x1={50} y1={480} x2={750} y2={480} stroke="#000" strokeWidth={2} />
 
             {/* Plot data */}
             {plotData.map((item, i) => {
@@ -86,10 +86,10 @@ export function ForestPlot({ targets, showExport = true }: ForestPlotProps) {
                 <g key={`plot-${i}`}>
                   {/* Gene name */}
                   <text
-                    x="45"
+                    x={45}
                     y={y + 5}
                     textAnchor="end"
-                    fontSize="11"
+                    fontSize={11}
                     fontWeight="500"
                   >
                     {item.gene}
@@ -102,7 +102,7 @@ export function ForestPlot({ targets, showExport = true }: ForestPlotProps) {
                     x2={ciUpperX}
                     y2={y}
                     stroke={color}
-                    strokeWidth="2"
+                    strokeWidth={2}
                   />
 
                   {/* CI endpoints */}
@@ -112,7 +112,7 @@ export function ForestPlot({ targets, showExport = true }: ForestPlotProps) {
                     x2={ciLowerX}
                     y2={y + 4}
                     stroke={color}
-                    strokeWidth="2"
+                    strokeWidth={2}
                   />
                   <line
                     x1={ciUpperX}
@@ -120,18 +120,18 @@ export function ForestPlot({ targets, showExport = true }: ForestPlotProps) {
                     x2={ciUpperX}
                     y2={y + 4}
                     stroke={color}
-                    strokeWidth="2"
+                    strokeWidth={2}
                   />
 
                   {/* Point estimate */}
-                  <circle cx={hrX} cy={y} r="4" fill={color} />
+                  <circle cx={hrX} cy={y} r={4} fill={color} />
 
                   {/* P-value indicator */}
                   <text
-                    x="780"
+                    x={780}
                     y={y + 5}
                     textAnchor="start"
-                    fontSize="10"
+                    fontSize={10}
                     fill={item.pvalue < 0.05 ? "#000" : "#999"}
                   >
                     {item.pvalue < 0.001
@@ -148,16 +148,16 @@ export function ForestPlot({ targets, showExport = true }: ForestPlotProps) {
 
             {/* Legend - Moved below plot */}
             <g>
-              <rect x="50" y="500" width="700" height="70" fill="white" stroke="#ccc" rx="4" />
-              <text x="70" y="520" fontSize="12" fontWeight="bold">
+              <rect x={50} y={500} width={700} height={70} fill="white" stroke="#ccc" rx={4} />
+              <text x={70} y={520} fontSize={12} fontWeight="bold">
                 Legend:
               </text>
-              <circle cx="70" cy="537" r="3" fill="#dc2626" />
-              <text x="80" y="542" fontSize="11">
+              <circle cx={70} cy={537} r={3} fill="#dc2626" />
+              <text x={80} y={542} fontSize={11}>
                 Poor OS (HR&gt;1, pro-tumorigenic - red dot/bar indicates worse survival for high expressers)
               </text>
-              <circle cx="70" cy="555" r="3" fill="#3b82f6" />
-              <text x="80" y="560" fontSize="11">
+              <circle cx={70} cy={555} r={3} fill="#3b82f6" />
+              <text x={80} y={560} fontSize={11}>
                 Good OS (HR&lt;1, anti-tumorigenic - blue dot/bar indicates better survival for high expressers)
               </text>
             </g>
