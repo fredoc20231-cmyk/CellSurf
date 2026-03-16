@@ -18,9 +18,9 @@ export function VolcanoPlot({ targets, showExport = true }: VolcanoPlotProps) {
     negLogP: -Math.log10(Math.random() * 0.05 + 0.0001), // -log10 p-value
   }));
 
-  const padding = 60;
-  const width = 700;
-  const height = 500;
+  const padding = 90;
+  const width = 1050;
+  const height = 800;
 
   // Get axis ranges
   const minFC = Math.min(...plotData.map(d => d.logFC));
@@ -61,10 +61,10 @@ export function VolcanoPlot({ targets, showExport = true }: VolcanoPlotProps) {
         </div>
       </CardHeader>
       <CardContent>
-        <div ref={ref} className="bg-white p-8">
-          <svg width={width} height={height + 80} viewBox={`0 0 ${width} ${height + 80}`} className="mx-auto">
+        <div ref={ref} className="bg-white p-4 overflow-auto">
+          <svg width={width} height={height + 120} viewBox={`0 0 ${width} ${height + 120}`} className="mx-auto">
             {/* Title */}
-            <text x={width / 2} y="25" textAnchor="middle" fontSize="13" fontWeight="bold">
+            <text x={width / 2} y="40" textAnchor="middle" fontSize="20" fontWeight="bold">
               Fold Change (log2) vs Adjusted P-Value (-log10)
             </text>
 
@@ -96,7 +96,7 @@ export function VolcanoPlot({ targets, showExport = true }: VolcanoPlotProps) {
               x2={xScale(fcThreshold)}
               y2={height - padding}
               stroke="#888"
-              strokeWidth="1"
+              strokeWidth="2"
               strokeDasharray="4,4"
             />
             <line
@@ -105,7 +105,7 @@ export function VolcanoPlot({ targets, showExport = true }: VolcanoPlotProps) {
               x2={xScale(-fcThreshold)}
               y2={height - padding}
               stroke="#888"
-              strokeWidth="1"
+              strokeWidth="2"
               strokeDasharray="4,4"
             />
             {/* P-value threshold */}
@@ -115,7 +115,7 @@ export function VolcanoPlot({ targets, showExport = true }: VolcanoPlotProps) {
               x2={width - padding}
               y2={yScale(pThreshold)}
               stroke="#888"
-              strokeWidth="1"
+              strokeWidth="2"
               strokeDasharray="4,4"
             />
 
@@ -132,11 +132,11 @@ export function VolcanoPlot({ targets, showExport = true }: VolcanoPlotProps) {
                   key={`point-${i}`}
                   cx={x}
                   cy={y}
-                  r={isSig ? 5 : 3}
+                  r={isSig ? 8 : 5}
                   fill={getTierColor(tier)}
                   opacity={isSig ? 0.8 : 0.5}
                   stroke={isSig ? "#000" : "none"}
-                  strokeWidth="1"
+                  strokeWidth="1.5"
                 />
               );
             })}
@@ -146,16 +146,16 @@ export function VolcanoPlot({ targets, showExport = true }: VolcanoPlotProps) {
             <line x1={padding} y1={padding} x2={padding} y2={height - padding} stroke="#000" strokeWidth="2" />
 
             {/* Axis labels */}
-            <text x={width / 2} y={height - 10} textAnchor="middle" fontSize="12" fontWeight="500">
+            <text x={width / 2} y={height + 20} textAnchor="middle" fontSize="18" fontWeight="500">
               log2(Fold Change)
             </text>
             <text
-              x="20"
+              x="25"
               y={height / 2}
               textAnchor="middle"
-              fontSize="12"
+              fontSize="18"
               fontWeight="500"
-              transform={`rotate(-90 20 ${height / 2})`}
+              transform={`rotate(-90 25 ${height / 2})`}
             >
               -log10(adjusted p-value)
             </text>
@@ -167,11 +167,11 @@ export function VolcanoPlot({ targets, showExport = true }: VolcanoPlotProps) {
                   x1={xScale(fc)}
                   y1={height - padding}
                   x2={xScale(fc)}
-                  y2={height - padding + 5}
+                  y2={height - padding + 8}
                   stroke="#000"
-                  strokeWidth="1"
+                  strokeWidth="2"
                 />
-                <text x={xScale(fc)} y={height - padding + 18} textAnchor="middle" fontSize="10">
+                <text x={xScale(fc)} y={height - padding + 25} textAnchor="middle" fontSize="14">
                   {fc}
                 </text>
               </g>
@@ -180,14 +180,14 @@ export function VolcanoPlot({ targets, showExport = true }: VolcanoPlotProps) {
             {[0, 2, 4, 6, 8].map((p) => (
               <g key={`tick-y-${p}`}>
                 <line
-                  x1={padding - 5}
+                  x1={padding - 8}
                   y1={yScale(p)}
                   x2={padding}
                   y2={yScale(p)}
                   stroke="#000"
-                  strokeWidth="1"
+                  strokeWidth="2"
                 />
-                <text x={padding - 10} y={yScale(p) + 4} textAnchor="end" fontSize="10">
+                <text x={padding - 15} y={yScale(p) + 6} textAnchor="end" fontSize="14">
                   {p}
                 </text>
               </g>
@@ -195,11 +195,11 @@ export function VolcanoPlot({ targets, showExport = true }: VolcanoPlotProps) {
 
             {/* Legend - Moved below plot */}
             <g>
-              <rect x="50" y={height + 10} width={width - 100} height="60" fill="white" stroke="#ccc" rx="4" />
-              <text x="70" y={height + 30} fontSize="11" fontWeight="bold">
+              <rect x="50" y={height + 20} width={width - 100} height="90" fill="white" stroke="#ccc" rx="4" />
+              <text x="70" y={height + 50} fontSize="16" fontWeight="bold">
                 Legend: Colored by Priority Tier | Filled circle = Significant targets
               </text>
-              <text x="70" y={height + 50} fontSize="10" fill="#666">
+              <text x="70" y={height + 80} fontSize="14" fill="#666">
                 Red region: Upregulated in tumors | Blue region: Downregulated | Dashed lines: FC threshold and p-value threshold
               </text>
             </g>

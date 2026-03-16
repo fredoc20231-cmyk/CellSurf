@@ -2,8 +2,11 @@ import { Layout } from "@/components/Layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { HelpCircle, MessageSquare, AlertCircle, CheckCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ContactForm } from "@/components/ContactForm";
+import { useState } from "react";
 
 export default function Help() {
+  const [showContactForm, setShowContactForm] = useState(false);
   const faqs = [
     {
       q: "How do I search for targets?",
@@ -165,12 +168,22 @@ export default function Help() {
             </section>
 
             {/* Contact */}
-            <section className="bg-slate-50 dark:bg-slate-900 rounded-lg p-6 text-center">
-              <h2 className="text-2xl font-bold mb-2">Still need help?</h2>
-              <p className="text-muted-foreground mb-4">
-                If you have additional questions or feedback, please reach out to our support team.
-              </p>
-              <Button>Contact Support</Button>
+            <section className="bg-slate-50 dark:bg-slate-900 rounded-lg p-6">
+              {!showContactForm ? (
+                <div className="text-center">
+                  <h2 className="text-2xl font-bold mb-2">Still need help?</h2>
+                  <p className="text-muted-foreground mb-4">
+                    If you have additional questions or feedback, please reach out to our support team.
+                  </p>
+                  <Button onClick={() => setShowContactForm(true)}>
+                    Contact Support
+                  </Button>
+                </div>
+              ) : (
+                <div className="max-w-2xl mx-auto">
+                  <ContactForm onClose={() => setShowContactForm(false)} />
+                </div>
+              )}
             </section>
           </div>
         </div>
