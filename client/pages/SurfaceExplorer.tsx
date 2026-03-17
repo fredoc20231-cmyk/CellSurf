@@ -3,6 +3,7 @@ import { Layout } from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { ClusteringVisualization } from "@/components/visualizations/ClusteringVisualization";
 import {
   Download,
   Network,
@@ -320,7 +321,7 @@ export default function SurfaceExplorer() {
                 </Button>
 
                 {step2.complete && step2.data && (
-                  <div className="mt-4 space-y-3">
+                  <div className="mt-4 space-y-4">
                     <div className="p-4 bg-indigo-50 dark:bg-indigo-950 rounded-lg">
                       <p className="text-sm font-medium text-indigo-900 dark:text-indigo-200">
                         ✓ Clustering Complete
@@ -331,21 +332,10 @@ export default function SurfaceExplorer() {
                       </p>
                     </div>
 
-                    <div className="p-4 bg-slate-50 dark:bg-slate-800 rounded-lg">
-                      <h4 className="text-sm font-semibold mb-2">Cluster Summary</h4>
-                      <div className="grid grid-cols-2 gap-2 text-xs">
-                        {step2.data.clusterStats.map((stat: any) => (
-                          <div key={stat.clusterId}>
-                            <p className="font-medium">
-                              Cluster {stat.clusterId}: {stat.size} proteins
-                            </p>
-                            <p className="text-muted-foreground">
-                              Family: {stat.properties.dominantProteinFamily}
-                            </p>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
+                    <ClusteringVisualization
+                      clusterStats={step2.data.clusterStats}
+                      title="Clustering Results"
+                    />
                   </div>
                 )}
               </div>

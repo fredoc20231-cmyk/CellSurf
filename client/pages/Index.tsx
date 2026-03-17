@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Search, ArrowRight, Zap } from "lucide-react";
+import { Search, ArrowRight, Zap, Network } from "lucide-react";
 
 // Featured targets - from verified OVCA surfaceome research (33 total proteins)
 const TARGETS = [
@@ -213,7 +213,7 @@ export default function Index() {
             <section className="border-t px-4 py-8">
               <div className="mx-auto max-w-6xl">
                 <h2 className="mb-6 text-center text-2xl font-bold">Platform Features</h2>
-                <div className="grid gap-6 md:grid-cols-3">
+                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
                   <Card className="p-6">
                     <h3 className="font-bold">Multi-Source Data</h3>
                     <p className="mt-2 text-sm text-muted-foreground">
@@ -230,6 +230,21 @@ export default function Index() {
                     <h3 className="font-bold">Interactive Tools</h3>
                     <p className="mt-2 text-sm text-muted-foreground">
                       Visualizations and detailed profiles
+                    </p>
+                  </Card>
+                  <Card
+                    className="p-6 cursor-pointer transition-all hover:shadow-lg border-blue-200 dark:border-blue-800 bg-blue-50/50 dark:bg-blue-950/20"
+                    onClick={() => navigate("/surface-explorer")}
+                  >
+                    <div className="flex items-center gap-2 mb-2">
+                      <Network className="h-5 w-5 text-blue-600 dark:text-blue-300" />
+                      <h3 className="font-bold text-blue-900 dark:text-blue-100">Surface Explorer</h3>
+                    </div>
+                    <p className="mt-2 text-sm text-blue-700 dark:text-blue-300">
+                      Download, cluster, and analyze 150+ surface proteins using k-means
+                    </p>
+                    <p className="mt-3 text-xs text-blue-600 dark:text-blue-400 flex items-center gap-1">
+                      Launch <ArrowRight className="h-3 w-3" />
                     </p>
                   </Card>
                 </div>
