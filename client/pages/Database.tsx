@@ -266,11 +266,11 @@ export default function Database() {
               </Card>
             ) : null}
 
-            {!isLoading && !isError && (!data || data.targets.length === 0) ? (
+            {!isLoading && !isError && data && data.targets.length === 0 ? (
               <Card className="p-8 text-center">
                 <p className="text-muted-foreground">No targets found matching your search</p>
               </Card>
-            ) : (
+            ) : !isLoading && !isError && data && data.targets.length > 0 ? (
               <div className="space-y-3">
                 {data.targets.map((target) => {
                   const isRemote = target.sources.includes("UniProt") && target.sources.length === 1;
@@ -331,7 +331,7 @@ export default function Database() {
                   </Button>
                 </div>
               </div>
-            )}
+            ) : null}
           </div>
         </div>
       </div>
