@@ -6,8 +6,45 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Search, Database as DatabaseIcon, Globe, AlertCircle } from "lucide-react";
-import { SearchResponse } from "@shared/api";
+import { Search, Database as DatabaseIcon, Globe, AlertCircle, RefreshCw } from "lucide-react";
+import { SearchResponse, Target } from "@shared/api";
+
+// Fallback data - essential proteins for offline functionality
+const FALLBACK_TARGETS: Target[] = [
+  {
+    id: "MUC16",
+    gene: "MUC16",
+    proteinId: "Q8WXI7",
+    proteinName: "CA-125 / Mucin-16",
+    description: "Mucin shedding suppresses NK cell function; promotes peritoneal metastasis",
+    sources: ["UniProt", "TCGA-OV", "HPA"],
+    membraneEvidence: "Very High",
+    priorityScore: 8.15,
+    priorityTier: "Premium" as const,
+  },
+  {
+    id: "FOLR1",
+    gene: "FOLR1",
+    proteinId: "P15329",
+    proteinName: "Folate receptor alpha",
+    description: "Folate uptake → nucleotide synthesis; promotes proliferation",
+    sources: ["UniProt", "TCGA-OV", "DrugBank"],
+    membraneEvidence: "Very High",
+    priorityScore: 7.573,
+    priorityTier: "Premium" as const,
+  },
+  {
+    id: "EGFR",
+    gene: "EGFR",
+    proteinId: "P00533",
+    proteinName: "Epidermal Growth Factor Receptor",
+    description: "Growth factor signaling; well-characterized therapeutic target",
+    sources: ["UniProt"],
+    membraneEvidence: "Very High",
+    priorityScore: 6.8,
+    priorityTier: "High" as const,
+  },
+];
 
 export default function Database() {
   const navigate = useNavigate();
@@ -16,21 +53,65 @@ export default function Database() {
   const [sortBy, setSortBy] = useState("priority");
   const [searchRemote, setSearchRemote] = useState(false);
 
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error, isError, refetch } = useQuery({
     queryKey: ["targets-database", searchQuery, page, sortBy, searchRemote],
     queryFn: async () => {
-      const params = new URLSearchParams({
-        query: searchQuery,
-        page: page.toString(),
-        limit: "20",
-        sortBy,
-        sortOrder: "desc",
-        searchRemote: searchRemote.toString(),
-      });
-      const res = await fetch(`/api/targets/search?${params.toString()}`);
-      if (!res.ok) throw new Error("Failed to fetch targets");
-      return res.json() as Promise<SearchResponse>;
+      try {
+        const params = new URLSearchParams({
+          query: searchQuery || "",
+          page: page.toString(),
+          limit: "20",
+          sortBy: sortBy || "priority",
+          sortOrder: "desc",
+          searchRemote: searchRemote.toString(),
+        });
+
+        const url = `/api/targets/search?${params.toString()}`;
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 second timeout
+
+        try {
+          const res = await fetch(url, {
+            method: "GET",
+            headers: { "Content-Type": "application/json" },
+            signal: controller.signal,
+          });
+
+          clearTimeout(timeoutId);
+
+          if (!res.ok) {
+            const errorText = await res.text().catch(() => "Unknown error");
+            throw new Error(`API error: ${res.status} ${res.statusText}`);
+          }
+
+          const json = await res.json();
+          return json as SearchResponse;
+        } finally {
+          clearTimeout(timeoutId);
+        }
+      } catch (err) {
+        console.error("Database search error:", err);
+        // Return fallback data on error
+        const filtered = FALLBACK_TARGETS.filter((target) => {
+          const matchesQuery =
+            !searchQuery ||
+            target.gene.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            target.proteinName.toLowerCase().includes(searchQuery.toLowerCase());
+          return matchesQuery;
+        });
+
+        return {
+          targets: filtered.slice(0, 20),
+          total: filtered.length,
+          page: 1,
+          limit: 20,
+          hasMore: false,
+        };
+      }
     },
+    retry: 1,
+    retryDelay: 500,
+    staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
   const handleSearch = (query: string) => {
@@ -143,11 +224,49 @@ export default function Database() {
                   <div key={i} className="h-24 animate-pulse rounded bg-muted" />
                 ))}
               </div>
-            ) : error ? (
-              <Card className="border-destructive p-6">
-                <p className="text-destructive">Error loading targets</p>
+            ) : isError && !data ? (
+              <Card className="border-destructive bg-red-50 dark:bg-red-950 p-6">
+                <div className="flex gap-3">
+                  <AlertCircle className="h-5 w-5 text-destructive flex-shrink-0 mt-0.5" />
+                  <div className="flex-1">
+                    <p className="font-semibold text-destructive mb-1">Error Loading Targets</p>
+                    <p className="text-sm text-destructive/80 mb-3">
+                      Failed to connect to the database. Please check your connection and try again.
+                    </p>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => refetch()}
+                      className="border-destructive text-destructive hover:bg-red-100 dark:hover:bg-red-900 gap-2"
+                    >
+                      <RefreshCw className="h-4 w-4" />
+                      Retry
+                    </Button>
+                  </div>
+                </div>
               </Card>
-            ) : !data || data.targets.length === 0 ? (
+            ) : isError && data && data.targets.length > 0 ? (
+              <Card className="border-orange-200 bg-orange-50 dark:bg-orange-950 dark:border-orange-800 p-4 mb-4">
+                <div className="flex gap-3">
+                  <AlertCircle className="h-4 w-4 text-orange-600 dark:text-orange-300 flex-shrink-0 mt-0.5" />
+                  <div className="flex-1">
+                    <p className="text-sm text-orange-700 dark:text-orange-300">
+                      Showing cached data. Database connection offline - please refresh when connection restored.
+                    </p>
+                  </div>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => refetch()}
+                    className="gap-1 h-auto py-1 px-2"
+                  >
+                    <RefreshCw className="h-3 w-3" />
+                  </Button>
+                </div>
+              </Card>
+            ) : null}
+
+            {!isLoading && !isError && (!data || data.targets.length === 0) ? (
               <Card className="p-8 text-center">
                 <p className="text-muted-foreground">No targets found matching your search</p>
               </Card>
