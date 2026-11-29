@@ -14,7 +14,7 @@ export default function Evidence() {
     <h1 className="text-3xl font-bold">CellSurf | Evidence workspace</h1>
     <p>Research use only. {p.limitations}</p>
     <p>Source: {p.source}</p>
-    <nav className="flex gap-4"><a href="/database">Catalogue (unverified annotations)</a><a href="/docs">Documentation</a></nav>
+    <p>Legacy catalogue and simulated analysis are disabled pending validation. The reference workspace below is the supported analysis.</p>
     <section className="border rounded p-4 space-y-3">
       <h2 className="text-xl font-semibold">Normal-tissue evidence</h2>
       <label>Gene <select className="border p-2" value={gene} onChange={e=>setGene(e.target.value)}>{evidenceCatalog().map(x=><option key={x.gene}>{x.gene}</option>)}</select></label>
