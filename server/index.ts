@@ -1,5 +1,6 @@
 import "dotenv/config";
 import express from "express";
+import { evidenceCatalog, profile } from "../shared/evidence";
 import cors from "cors";
 import { handleDemo } from "./routes/demo";
 import { handleSearchTargets, handleGetTarget, handleListTargets } from "./routes/targets";
@@ -21,6 +22,10 @@ export function createServer() {
   app.use(express.json());
   app.use(express.urlencoded({ extended: true }));
 
+  app.get("/api/evidence", (_req,res)=>{res.json(evidenceCatalog());});
+  app.get("/api/evidence/:gene", (req,res)=>{const p=profile(req.params.gene);res.status(p.status==="missing"?404:200).json(p);});
+  // Quarantine historical endpoints until biological evidence is validated.
+  app.use("/api", (req,res,next)=>{if (/^\/(targets|refresh-data|learning|surface-explorer)(\/|$)/.test(req.path)) {res.status(503).json({status:"unavailable",reason:"Legacy unvalidated analysis quarantined; use /api/evidence."});return;}next();});
   // Example API routes
   app.get("/api/ping", (_req, res) => {
     const ping = process.env.PING_MESSAGE ?? "ping";
