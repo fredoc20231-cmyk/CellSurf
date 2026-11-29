@@ -189,6 +189,16 @@ export default function Visualizations() {
                   </Card>
                 )}
 
+                <Card className="border-amber-300 bg-amber-50 dark:border-amber-800 dark:bg-amber-950">
+                  <CardContent className="pt-6">
+                    <p className="text-sm text-amber-900 dark:text-amber-200">
+                      <strong>Not for publication yet:</strong> the Volcano Plot, Survival Forest Plot, C2SP panels, and
+                      Cell Line Surfaceome panels are illustrative. Their values are not derived from TCGA-OV, survival, or
+                      cell-line datasets.
+                    </p>
+                  </CardContent>
+                </Card>
+
                 {/* Priority Matrix */}
                 <div>
                   <PriorityMatrix targets={displayTargets} showExport={true} />
@@ -209,10 +219,9 @@ export default function Visualizations() {
                   <div className="mt-4 p-4 bg-slate-50 dark:bg-slate-900 rounded text-xs space-y-2">
                     <h4 className="font-semibold">Publication Tips:</h4>
                     <p>
-                      Expression heatmap showing normalized log2 TPM values across normal tissues (GTEx) and OVCA tumors.
-                      Color intensity indicates expression level (dark blue=high, white=absent). Useful for demonstrating
-                      tissue-enriched or restricted expression patterns. Include figure legend describing normalization method
-                      and statistical approach. Suitable for: Main results, Supplementary data, Methods validation.
+                      Median gene-level TPM from GTEx v8 for the top-priority targets, displayed as log2(TPM+1) across eight
+                      normal tissues. Color intensity indicates expression level (dark blue=high, white=absent). Tumor
+                      expression is not shown. Suitable for: Main results, Supplementary data, Methods validation.
                     </p>
                   </div>
                 </div>
@@ -313,31 +322,28 @@ export default function Visualizations() {
               </CardHeader>
               <CardContent className="space-y-3 text-xs text-muted-foreground">
                 <div>
-                  <h4 className="font-semibold text-foreground mb-1">Expression Data</h4>
+                  <h4 className="font-semibold text-foreground mb-1">Expression Data (computed)</h4>
                   <p>
-                    TCGA-OV (n=379 HGSOC samples) and GTEx (tissues). Normalized as log2(TPM+1). 
-                    Tissue specificity (tau) calculated as (1 - min_norm_expression) / (max_norm_expression - min_norm_expression).
+                    GTEx v8 median gene-level TPM (54 normal tissues, GENCODE v26) retrieved from the GTEx Portal API.
+                    Heatmap values are log2(TPM+1). Tissue specificity is Yanai's tau computed from linear median TPM.
                   </p>
                 </div>
                 <div>
-                  <h4 className="font-semibold text-foreground mb-1">Differential Expression</h4>
+                  <h4 className="font-semibold text-foreground mb-1">Differential Expression (not yet computed)</h4>
                   <p>
-                    DESeq2 on raw counts. Fold-change derived as log2(tumor TPM / normal TPM). 
-                    P-values from Wald test, adjusted via Benjamini-Hochberg (alpha=0.05).
+                    The volcano plot is illustrative. No TCGA-OV differential expression analysis has been run in this release.
                   </p>
                 </div>
                 <div>
-                  <h4 className="font-semibold text-foreground mb-1">Survival Analysis</h4>
+                  <h4 className="font-semibold text-foreground mb-1">Survival Analysis (not yet computed)</h4>
                   <p>
-                    Kaplan-Meier curves stratified by median expression. Hazard ratios from Cox 
-                    proportional hazards model. Confidence intervals calculated via bootstrap (1000 iterations).
+                    The forest plot is illustrative. No Kaplan-Meier or Cox analysis has been run in this release.
                   </p>
                 </div>
                 <div>
                   <h4 className="font-semibold text-foreground mb-1">Priority Scoring</h4>
                   <p>
-                    Multi-dimensional OSTS (Oncogenic Surface Target Score) combining: surface confidence, 
-                    druggability, tau (tissue specificity), log2FC magnitude, prognostic HR, and PRECOG z-score.
+                    Priority scores are curated values stored in the target database. The scoring formula is not yet documented or validated.
                   </p>
                 </div>
               </CardContent>
