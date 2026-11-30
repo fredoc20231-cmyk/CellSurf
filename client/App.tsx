@@ -6,14 +6,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import Index from "./pages/Index";
-import TargetDetail from "./pages/TargetDetail";
-import Database from "./pages/Database";
-import Analysis from "./pages/Analysis";
-import Visualizations from "./pages/Visualizations";
-import SurfaceExplorer from "./pages/SurfaceExplorer";
-import Docs from "./pages/Docs";
-import Help from "./pages/Help";
+import Evidence from "./pages/Evidence";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -25,14 +18,15 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<Index />} />
-          <Route path="/targets/:geneId" element={<TargetDetail />} />
-          <Route path="/database" element={<Database />} />
-          <Route path="/analysis" element={<Analysis />} />
-          <Route path="/visualizations" element={<Visualizations />} />
-          <Route path="/surface-explorer" element={<SurfaceExplorer />} />
-          <Route path="/docs" element={<Docs />} />
-          <Route path="/help" element={<Help />} />
+          <Route path="/" element={<Evidence />} />
+          <Route path="/evidence" element={<Evidence />} />
+          <Route path="/targets/:geneId" element={<Evidence />} />
+          <Route path="/database" element={<Evidence />} />
+          <Route path="/analysis" element={<Evidence />} />
+          <Route path="/visualizations" element={<Evidence />} />
+          <Route path="/surface-explorer" element={<Evidence />} />
+          <Route path="/docs" element={<Evidence />} />
+          <Route path="/help" element={<Evidence />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

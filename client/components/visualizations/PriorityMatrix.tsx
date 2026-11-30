@@ -173,7 +173,8 @@ export function PriorityMatrix({ targets, showExport = true }: PriorityMatrixPro
               }
 
               return (
-                <g key={`${target.id}-${idx}`} title={`${target.gene}: Score ${target.priorityScore.toFixed(1)}`}>
+                <g key={`${target.id}-${idx}`}>
+                  <title>{`${target.gene}: Score ${target.priorityScore.toFixed(1)}`}</title>
                   <circle
                     cx={x}
                     cy={y}
