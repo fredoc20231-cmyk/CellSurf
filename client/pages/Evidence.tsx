@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
+import { prioritize, comparePair } from "../../shared/prioritization";
 import { analyzeCohort } from "../../shared/cohort";
 import { evidenceCatalog, profile, sensitivity } from "../../shared/evidence";
 export default function Evidence() {
@@ -9,6 +10,11 @@ export default function Evidence() {
   const [error,setError]=useState("");
   const [cutoff,setCutoff]=useState(10);
   const [raw,setRaw]=useState<unknown>(null);
+  const [minN,setMinN]=useState(20);
+  const [pairA,setPairA]=useState("");
+  const [pairB,setPairB]=useState("");
+  const frontier=useMemo(()=>{try{return cohort?prioritize(raw,cutoff,minN):null;}catch{return null;}},[raw,cutoff,minN,cohort]);
+  const pair=useMemo(()=>{try{return cohort&&pairA&&pairB&&pairA!==pairB?comparePair(raw,pairA,pairB,cutoff,cutoff):null;}catch{return null;}},[raw,cutoff,pairA,pairB,cohort]);
   const run=(data:unknown,c:number)=>{try{setCohort(analyzeCohort(data,c));setError("");}catch(e){setCohort(null);setError(e instanceof Error?e.message:"Invalid input");}};
   const p=profile(gene), s=sensitivity(tau,tpm);
   const download=()=>{
@@ -42,6 +48,17 @@ export default function Evidence() {
       {cohort&&<><p>{cohort.study} | {cohort.release} | {cohort.processing}</p><p>{cohort.limitations}</p>
       <div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr>{["Gene","Tumor n","Normal n","Tumor median","Normal Q95","Prevalence","95% Wilson CI","Log2 contrast"].map(h=><th key={h}>{h}</th>)}</tr></thead><tbody>{cohort.results.map(x=><tr key={x.gene} className="border-t">{[x.gene,x.tumorN,x.normalN,x.tumorMedian?.toFixed(2),x.normalQ95?.toFixed(2),x.prevalence?.toFixed(3),x.prevalenceCI?.map(v=>v.toFixed(3)).join("–"),x.contrast?.toFixed(3)].map((v,i)=><td key={i}>{v??"Unavailable"}</td>)}</tr>)}</tbody></table></div></>}
     </section>
+    {cohort&&<section className="border rounded p-4 space-y-3">
+      <h2 className="text-xl font-semibold">Exploratory Pareto comparison</h2>
+      <label>Minimum patients per group <input type="number" min="2" step="1" value={minN} onChange={e=>setMinN(Number(e.target.value))}/></label>
+      {frontier?<><p>{frontier.limitations}</p><p>{frontier.results.filter(x=>x.status==="pareto").length} non-dominated candidates; {frontier.results.filter(x=>x.status==="insufficient").length} insufficient.</p>
+      <table className="w-full text-sm"><thead><tr><th>Gene</th><th>Lower prevalence bound</th><th>Normal Q95 TPM</th><th>Log2 contrast</th><th>Status</th></tr></thead><tbody>{frontier.results.map(x=><tr key={x.gene} className="border-t"><td>{x.gene}</td><td>{x.prevalenceCI?.[0].toFixed(3)??"Unavailable"}</td><td>{x.normalQ95?.toFixed(2)??"Unavailable"}</td><td>{x.contrast?.toFixed(3)??"Unavailable"}</td><td>{x.status}</td></tr>)}</tbody></table></>:<p>Enter a valid minimum sample count.</p>}
+      <h2 className="text-xl font-semibold">Two-gene joint detection</h2>
+      <p>Patient-level bulk RNA; not evidence of single-cell co-expression. Uses current TPM threshold for both genes.</p>
+      {[{value:pairA,set:setPairA},{value:pairB,set:setPairB}].map((x,i)=><label key={i}>Gene {i+1} <select value={x.value} onChange={e=>x.set(e.target.value)}><option value="">Select</option>{cohort.results.map(g=><option key={g.gene}>{g.gene}</option>)}</select></label>)}
+      {pair&&<><p>{pair.limitations}</p><table className="w-full text-sm"><thead><tr><th>Group</th><th>Complete n</th><th>Incomplete</th><th>AND fraction (95% CI)</th><th>OR fraction (95% CI)</th></tr></thead><tbody>{(["tumor","normal"] as const).map(g=><tr key={g}><td>{g}</td><td>{pair[g].n}</td><td>{pair[g].incomplete}</td>{(["and","or"] as const).map(k=><td key={k}>{pair[g][k].fraction?.toFixed(3)??"Unavailable"} {pair[g][k].ci?.map(v=>v.toFixed(3)).join("–")}</td>)}</tr>)}</tbody></table></>}
+      <button className="border rounded p-2" onClick={()=>{const url=URL.createObjectURL(new Blob([JSON.stringify({cohort,frontier,pair},null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="cellsurf-analysis.json";a.click();URL.revokeObjectURL(url);}}>Export aggregate analysis JSON</button>
+    </section>}
     <button className="border rounded p-3" onClick={download}>Export complete reference matrix (CSV)</button>
   </main>;
 }
