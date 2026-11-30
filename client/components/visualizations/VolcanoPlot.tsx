@@ -217,8 +217,7 @@ export function VolcanoPlot({ targets, showExport = true }: VolcanoPlotProps) {
                   opacity={isSig ? 0.8 : 0.4}
                   stroke={isSig ? "#000" : "none"}
                   strokeWidth="0.5"
-                  title={`${data.gene}: logFC=${data.logFC.toFixed(2)}, p=${data.adjustedPvalue.toExponential(2)}`}
-                />
+                  ><title>{`${data.gene}: logFC=${data.logFC.toFixed(2)}, p=${data.adjustedPvalue.toExponential(2)}`}</title></circle>
               );
             })}
 
