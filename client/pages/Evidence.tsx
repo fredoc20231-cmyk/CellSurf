@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { Layout } from "@/components/Layout";
 import { prioritize, comparePair } from "../../shared/prioritization";
 import { analyzeCohort } from "../../shared/cohort";
 import { evidenceCatalog, profile, sensitivity } from "../../shared/evidence";
@@ -22,7 +23,7 @@ export default function Evidence() {
     const url=URL.createObjectURL(new Blob([rows.join("\n")],{type:"text/csv"}));
     const a=document.createElement("a"); a.href=url; a.download="cellsurf-gtex-v8.csv"; a.click(); URL.revokeObjectURL(url);
   };
-  return <main className="max-w-6xl mx-auto p-8 space-y-6">
+  return <Layout><div className="max-w-6xl mx-auto p-8 space-y-6">
     <h1 className="text-3xl font-bold">CellSurf | Evidence workspace</h1>
     <p>Research use only. {p.limitations}</p>
     <p>Source: {p.source}</p>
@@ -60,5 +61,5 @@ export default function Evidence() {
       <button className="border rounded p-2" onClick={()=>{const url=URL.createObjectURL(new Blob([JSON.stringify({cohort,frontier,pair},null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="cellsurf-analysis.json";a.click();URL.revokeObjectURL(url);}}>Export aggregate analysis JSON</button>
     </section>}
     <button className="border rounded p-3" onClick={download}>Export complete reference matrix (CSV)</button>
-  </main>;
+  </div></Layout>;
 }
