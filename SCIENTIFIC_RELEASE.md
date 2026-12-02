@@ -39,3 +39,9 @@ The `/release` resource and `GET /api/reference-release` identify exact canonica
 Reference JSON reports preserve complete records, release identity, allowlisted export context, methods and limitations, with a separate canonical payload checksum. The export verifies consistent release headers and unchanged record measurements. Report verification is browser-local and bounded to 5 MB; no selected file is uploaded. An unkeyed checksum can detect inconsistency but cannot prove authorship, source authenticity, or scientific validity.
 
 `pnpm validate:reference` passes structural integrity for the current bundle while explicitly reporting `upstreamAuthenticated: false` and `scientificReleaseReady: false`. `pnpm validate:reference --scientific` deliberately fails until the manifest's scientific blockers are resolved. Do not weaken that gate to label the application a validated surface-marker resource.
+
+## Sidebar metrics and dedicated research sections
+
+Home, Database, Analysis, Visualizations, Surface Explorer, Documentation and Help are the primary left-panel research resources. Analysis exposes the existing unpaired independent-patient local workspace directly. Visualizations maps actual category-level RNA to explicit scales and tables. Surface Explorer provides RNA candidate filtering and structured evidence gaps, not independently validated surface or druggability classifications. Historical simulated APIs remain quarantined.
+
+Total Targets counts available reference gene records, not validated surface targets. Druggability is not evaluated in the supported data. Requested figures of 10,245 total targets and 3,182 druggable are displayed only as unverified requested figures, never as loaded reference counts. Validating those totals requires an authenticated dataset, a precise target-entity/duplicate definition, and evidence-backed druggability criteria.

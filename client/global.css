@@ -83,7 +83,219 @@
     @apply text-xs font-semibold uppercase tracking-[0.13em] text-primary;
   }
   .reference-strip {
-    @apply border-t-[3px] border-t-primary bg-slate-100 text-slate-600;
+    @apply border-b bg-slate-50 text-slate-600;
+  }
+  .app-shell {
+    @apply min-h-screen bg-background text-foreground;
+  }
+  .scientific-masthead {
+    @apply border-b-[3px] border-teal-500 text-white;
+    background: #153747;
+  }
+  .masthead-inner {
+    @apply mx-auto flex max-w-[1600px] flex-wrap items-center gap-x-6 gap-y-3 px-4 py-4;
+  }
+  .cellsurf-brand {
+    @apply flex shrink-0 items-center gap-2.5;
+  }
+  .cellsurf-mark {
+    @apply flex h-10 w-10 items-center justify-center rounded border border-teal-600 bg-teal-800 text-teal-100;
+  }
+  .cellsurf-mark svg {
+    @apply h-7 w-7;
+  }
+  .masthead-search {
+    @apply order-3 flex w-full min-w-0 items-center gap-2;
+  }
+  .masthead-search-button {
+    @apply h-11 border border-teal-500 bg-teal-700 px-5 hover:bg-teal-600;
+  }
+  .masthead-context {
+    @apply hidden text-right text-xs leading-relaxed text-slate-300;
+  }
+  .navigation-toggle {
+    @apply ml-auto gap-2 border-slate-400 bg-transparent px-3 text-white hover:bg-slate-700 hover:text-white;
+  }
+  .reference-strip-inner {
+    @apply mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2 text-xs;
+  }
+  .reference-strip-inner a {
+    @apply text-primary underline underline-offset-4;
+  }
+  .workspace-shell {
+    @apply mx-auto max-w-[1600px];
+  }
+  .workspace-sidebar {
+    @apply hidden border-b bg-white;
+  }
+  .workspace-sidebar.is-open {
+    @apply block;
+  }
+  .sidebar-inner {
+    @apply p-4;
+  }
+  .sidebar-heading {
+    @apply mb-2 px-2 text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground;
+  }
+  .sidebar-links {
+    @apply space-y-1;
+  }
+  .sidebar-link {
+    @apply flex min-h-10 items-center gap-2.5 rounded border-l-[3px] border-transparent px-2.5 py-2 text-sm font-semibold text-slate-600 transition-colors hover:bg-slate-50 hover:text-primary;
+  }
+  .sidebar-link[aria-current="page"] {
+    @apply border-primary bg-teal-50 text-primary;
+  }
+  .sidebar-link svg {
+    @apply shrink-0;
+  }
+  .sidebar-resources {
+    @apply mt-5 border-t pt-4;
+  }
+  .sidebar-metrics {
+    @apply mt-5 border-t px-2 pt-4;
+  }
+  .sidebar-metrics .sidebar-heading {
+    @apply px-0;
+  }
+  .sidebar-metric {
+    @apply flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 text-sm;
+  }
+  .sidebar-metric dt {
+    @apply font-semibold;
+  }
+  .sidebar-metric-value {
+    @apply text-xl font-semibold tabular-nums text-primary;
+  }
+  .sidebar-note {
+    @apply mt-1 text-xs leading-relaxed text-muted-foreground;
+  }
+  .requested-figures {
+    @apply mx-2 mt-5 rounded border border-amber-200 bg-amber-50 px-3 py-3 text-xs leading-relaxed text-amber-950;
+  }
+  .sidebar-source {
+    @apply mt-5 flex min-h-9 items-center gap-1 px-2 text-xs text-muted-foreground hover:text-primary hover:underline;
+  }
+  .workspace-content {
+    @apply flex min-w-0 flex-col;
+  }
+  .workspace-main {
+    @apply min-w-0 flex-1 px-4 py-5;
+  }
+  .workspace-breadcrumb {
+    @apply mb-5 text-xs text-muted-foreground;
+  }
+  .workspace-footer {
+    @apply mt-8 flex flex-wrap items-start justify-between gap-3 border-t bg-white px-4 py-5 text-xs text-muted-foreground;
+  }
+  .home-introduction {
+    @apply flex flex-col justify-between gap-5;
+  }
+  .home-reference-context {
+    @apply border-l-2 border-primary pl-4 text-xs text-muted-foreground;
+  }
+  .home-reference-context dl > div {
+    @apply flex flex-wrap justify-between gap-x-4 gap-y-1;
+  }
+  .home-reference-context dd {
+    @apply text-foreground;
+  }
+  .home-coverage-grid {
+    @apply grid gap-px overflow-hidden rounded-md border bg-border;
+  }
+  .home-coverage-stat {
+    @apply bg-white px-5 py-4;
+  }
+  .home-coverage-stat dt {
+    @apply text-sm font-semibold text-muted-foreground;
+  }
+  .home-coverage-stat dd {
+    @apply my-1 text-2xl font-semibold tabular-nums text-foreground;
+  }
+  .home-coverage-stat .home-coverage-note {
+    @apply m-0 text-xs font-normal text-muted-foreground;
+  }
+  .home-resource-grid {
+    @apply grid gap-3;
+  }
+  .home-resource {
+    @apply flex flex-col rounded-md border bg-white p-4;
+    border-top: 3px solid hsl(var(--primary));
+  }
+  .home-detail-grid {
+    @apply grid gap-4;
+  }
+  .home-coverage-table {
+    min-width: 440px;
+  }
+  .home-coverage-table tbody th {
+    @apply bg-white font-normal;
+  }
+  @media (min-width: 640px) {
+    .home-coverage-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .home-resource-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .home-introduction {
+      @apply flex-row items-start;
+    }
+    .home-reference-context {
+      @apply w-64 shrink-0;
+    }
+  }
+  @media (min-width: 1024px) {
+    .masthead-inner {
+      @apply grid px-6;
+      grid-template-columns: 208px minmax(0, 1fr);
+    }
+    .masthead-search {
+      @apply order-none max-w-[760px];
+    }
+    .navigation-toggle {
+      @apply hidden;
+    }
+    .reference-strip-inner {
+      @apply px-6;
+    }
+    .workspace-shell {
+      display: grid;
+      grid-template-columns: 232px minmax(0, 1fr);
+      min-height: calc(100vh - 118px);
+    }
+    .workspace-sidebar {
+      @apply block border-b-0 border-r;
+    }
+    .sidebar-inner {
+      position: sticky;
+      top: 0;
+      max-height: 100vh;
+      overflow-y: auto;
+      padding-top: 24px;
+    }
+    .workspace-main {
+      @apply px-6 py-6;
+    }
+    .workspace-footer {
+      @apply px-6;
+    }
+  }
+  @media (min-width: 1280px) {
+    .masthead-inner {
+      grid-template-columns: 208px minmax(0, 1fr) auto;
+    }
+    .masthead-context {
+      @apply block;
+    }
+    .home-detail-grid {
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    }
+  }
+  @media (min-width: 1440px) {
+    .home-resource-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
   }
   .research-search {
     @apply rounded-md border border-teal-200 bg-white p-4 md:p-5;

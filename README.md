@@ -21,19 +21,27 @@ pnpm check     # Typecheck, tests, reference integrity and production build
 
 ## Implemented interface
 
-The home and `/database` routes provide case-insensitive gene-symbol search, OR-separated gene lists, measured-category TPM filters, descriptive tissue-specificity thresholds, cultured-category exclusion, sort controls, pagination, persistent URL state, and selection across pages. The current 41-gene catalog is fetched as a complete small reference array; filtering and pagination are client-side, not a scalable database-search backend.
+The original NCBI-inspired scientific shell uses a persistent desktop left panel with primary labels in order: **Home, Database, Analysis, Visualizations, Surface Explorer, Documentation, Help**. Compare and Data & quality remain secondary resources; mobile navigation is collapsible and labeled. The Home route `/` is a search/coverage dashboard rather than another copy of Database.
+
+Sidebar **Total Targets** describes the available bundled gene-record count, not validated surface targets. **Druggable** is not evaluated because no supported druggability dataset is present. Requested figures **10,245** total targets and **3,182** druggable are shown only as explicitly unverified requested figures, not loaded catalog totals. No scientific values were invented to satisfy them.
+
+`/database` provides case-insensitive gene-symbol search, OR-separated gene lists, measured-category TPM filters, descriptive tissue-specificity thresholds, cultured-category exclusion, sort controls, pagination, persistent URL state, and selection across pages. The current 41-gene catalog is fetched as a complete small reference array; filtering and pagination are client-side, not a scalable database-search backend.
 
 `/targets/:geneId` shows an actual record, source and measurement context, expression summaries, measured-category bars, a complete table, and explicit evidence gaps. Symbols are not presented as verified protein identifiers. External resource searches are labeled as lookups, not imported evidence.
 
 `/compare` compares up to six genes in the same RNA reference context. Oversized requests are not silently truncated. CSV exports explicitly cover all filtered or selected complete records, with source and limitation fields; missing values remain blank, not zero.
 
-`/evidence` provides reference calculations, a local JSON cohort workspace, Wilson prevalence intervals, descriptive log2 contrast, Pareto eligibility, and patient-level complete-case AND/OR detection. Files stay in browser memory. Aggregate exports include analysis settings but no raw patient rows or patient identifiers. The synthetic template is only a schema example. Do not upload identifiable medical records.
+`/analysis` directly provides reference calculations, a local JSON cohort workspace, Wilson prevalence intervals, descriptive log2 contrast, Pareto eligibility, and patient-level complete-case AND/OR detection; it is not a redirect. `/evidence` preserves the existing resource. Files stay in browser memory. Aggregate exports include analysis settings but no raw patient rows or patient identifiers. The synthetic template is only a schema example. Do not upload identifiable medical records.
+
+`/visualizations` is an interactive measured-expression workspace with URL-restorable gene selections, linear/log1p scales, profile/heatmap views, cultured-category exclusion, source context, legends, exact tables, and complete-record exports. Missing values are distinct from observed zero. There is no simulated UMAP or protein expression.
+
+`/surface-explorer` is a functional RNA-candidate filtering and evidence-gap workspace, with gene/category/TPM/τ controls, record navigation, selected comparison, and complete all-filtered/selected exports. It does not infer membrane localization, extracellular accessibility, reagents, druggability, or clinical suitability from RNA; historical simulated Surface Explorer code/APIs remain quarantined.
 
 `/release` exposes the exact canonical bundled-content fingerprint, actual coverage/missingness, structural checks, unresolved provenance, and scientific-release blockers. `GET /api/reference-release` provides the same versioned manifest. The API validates the bundle before serving it; client response checks reject inconsistent summaries and duplicate categories. Evidence responses retain their JSON contracts and identify their release using `X-CellSurf-Reference-Release`.
 
 JSON research reports include complete reference records, release identity, allowlisted search/selection context, methods, limitations, and a canonical payload SHA-256. Reports refetch release-consistent records and reject stale mixed-release data. Local report verification accepts JSON up to 5 MB and runs without uploading the file. Checksums are unkeyed content-consistency checks, not signatures, source authentication, or scientific validity. Patient cohorts are not included in reference reports.
 
-`/docs` and `/help` explain the current methods, actual API, search behavior, privacy, and missing capabilities. Historical analysis URLs redirect to supported workflows or the documented evidence gaps. Historical simulated API families remain HTTP 503 and are not imported into the active server.
+`/docs` and `/help` provide Documentation and Help for the actual methods, API, navigation, requested-versus-measured metrics, privacy, and missing capabilities. All requested primary sections have real routes. Historical simulated API families remain HTTP 503 and are not imported into the active server.
 
 ## Application structure
 

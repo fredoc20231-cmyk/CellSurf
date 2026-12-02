@@ -1,18 +1,15 @@
 {
   "routes": [
-    { "path": "/", "title": "CellSurf marker records" },
-    { "path": "/database", "title": "Marker records" },
+    { "path": "/", "title": "Home" },
+    { "path": "/database", "title": "Database" },
     { "path": "/targets/:geneId", "title": "Gene evidence record" },
-    { "path": "/evidence", "title": "Local evidence workspace" },
+    { "path": "/evidence", "title": "Evidence workspace" },
     { "path": "/compare", "title": "Compare gene evidence" },
-    { "path": "/analysis", "title": "Local cohort analysis" },
-    {
-      "path": "/visualizations",
-      "title": "Reference expression visualization"
-    },
-    { "path": "/surface-explorer", "title": "Surface evidence availability" },
-    { "path": "/docs", "title": "Methods and API" },
+    { "path": "/analysis", "title": "Analysis" },
+    { "path": "/visualizations", "title": "Visualizations" },
+    { "path": "/surface-explorer", "title": "Surface Explorer" },
+    { "path": "/docs", "title": "Documentation" },
     { "path": "/release", "title": "Reference release and quality" },
-    { "path": "/help", "title": "CellSurf help" }
+    { "path": "/help", "title": "Help" }
   ]
 }

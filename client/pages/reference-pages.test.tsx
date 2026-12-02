@@ -65,7 +65,19 @@ describe("supported reference pages", () => {
     const html = render(<ReferenceDatabase />);
     expect(html).toContain(`${evidenceCatalog().length} bundled genes`);
     expect(html).toContain("Surface evidence unavailable");
-    expect(html).not.toContain("10,245");
+    const requestedFigures = html.match(
+      /<section[^>]*aria-labelledby="requested-figures-heading"[^>]*>([\s\S]*?)<\/section>/,
+    )?.[1];
+    expect(requestedFigures).toContain("Requested figures — unverified");
+    expect(requestedFigures).toContain("not loaded catalog counts");
+    expect(requestedFigures).toContain("10,245");
+    expect(requestedFigures).toContain("3,182");
+    const loadedMetrics = html.match(
+      /<section[^>]*aria-labelledby="loaded-catalog-metrics"[^>]*>([\s\S]*?)<\/section>/,
+    )?.[1];
+    expect(loadedMetrics).toContain(`>${evidenceCatalog().length}</dd>`);
+    expect(loadedMetrics).not.toContain("10,245");
+    expect(loadedMetrics).not.toContain("3,182");
     expect(html).not.toContain("Live Data");
     expect(html).not.toContain("Sign In");
     expect(html).toContain('href="/docs"');

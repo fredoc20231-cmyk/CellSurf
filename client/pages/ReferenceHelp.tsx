@@ -23,6 +23,14 @@ const questions = [
     "No. A descriptive RNA profile does not establish surface protein abundance, extracellular accessibility, tumor selectivity, antibody specificity, toxicity, or clinical utility. Those require separate evidence and validation.",
   ],
   [
+    "What do Total Targets and Druggable mean?",
+    "The available Total Targets count describes bundled gene records, not validated surface targets or the complete surfaceome. Druggable is not evaluated because this release has no supported druggability dataset. Requested figures of 10,245 total targets and 3,182 druggable are explicitly unverified and are not loaded database counts.",
+  ],
+  [
+    "What can Visualizations and Surface Explorer do?",
+    "Visualizations inspects actual category-level RNA measurements using labeled scales and exact tables. Surface Explorer filters RNA candidates and exposes evidence gaps, record links, comparisons, and complete exports. Neither infers protein localization, antibody performance, clinical safety, or druggability from RNA.",
+  ],
+  [
     "Why are some historical pages unavailable?",
     "Earlier simulated analysis and unverified catalog annotations remain quarantined. The supported reference, local cohort analysis, real expression display, and comparison workspaces remain available. This is intentional scientific integrity, not a data-loading failure.",
   ],
@@ -32,11 +40,10 @@ export default function ReferenceHelp() {
   return (
     <Layout>
       <p className="eyebrow mb-2">Using CellSurf</p>
-      <h1 className="text-3xl font-bold tracking-tight">
-        Search clearly. Interpret cautiously.
-      </h1>
+      <h1 className="text-3xl font-bold tracking-tight">Help</h1>
       <p className="mt-2 text-muted-foreground">
-        A quick guide to the supported scientific workflows.
+        Search clearly. Interpret cautiously. A guide to the supported
+        scientific workflows.
       </p>
       <section className="panel mt-6">
         <h2 className="text-xl font-semibold">Start with a gene record</h2>
@@ -50,11 +57,22 @@ export default function ReferenceHelp() {
           </Link>
           , inspect its full RNA measurement table, and add it to a comparison.
           To explore your own tumor/normal cohort, use the{" "}
-          <Link className="text-primary underline" to="/evidence">
-            local evidence workspace
+          <Link className="text-primary underline" to="/analysis">
+            Analysis workspace
           </Link>
           .
         </p>
+        <div className="mt-4 flex flex-wrap gap-4 text-sm font-semibold text-primary">
+          <Link to="/visualizations" className="underline">
+            Open Visualizations
+          </Link>
+          <Link to="/surface-explorer" className="underline">
+            Open Surface Explorer
+          </Link>
+          <Link to="/release" className="underline">
+            Inspect data and quality
+          </Link>
+        </div>
       </section>
       <div className="mt-6 space-y-3">
         {questions.map(([question, answer]) => (

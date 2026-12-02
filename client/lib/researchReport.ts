@@ -23,13 +23,17 @@ const allowedParameters = [
   "cultured",
   "selected",
   "genes",
+  "scale",
+  "view",
 ] as const;
 const contextSchema = z.object({
   scope: z.enum(scopes),
   route: z
     .string()
     .max(160)
-    .regex(/^\/(?:database|compare|release|targets\/[A-Z0-9_.-]{1,64})?$/),
+    .regex(
+      /^\/(?:database|analysis|evidence|visualizations|surface-explorer|compare|release|targets\/[A-Z0-9_.-]{1,64})?$/,
+    ),
   parameters: z.partialRecord(z.enum(allowedParameters), z.string().max(4096)),
 });
 const payloadSchema = z

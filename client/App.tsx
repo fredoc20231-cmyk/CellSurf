@@ -2,7 +2,7 @@ import "./global.css";
 import { lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -16,6 +16,13 @@ const ReferenceCompare = lazy(() => import("./pages/ReferenceCompare"));
 const ReferenceMethods = lazy(() => import("./pages/ReferenceMethods"));
 const ReferenceHelp = lazy(() => import("./pages/ReferenceHelp"));
 const ReferenceRelease = lazy(() => import("./pages/ReferenceRelease"));
+const ReferenceHome = lazy(() => import("./pages/ReferenceHome"));
+const ReferenceVisualizations = lazy(
+  () => import("./pages/ReferenceVisualizations"),
+);
+const ReferenceSurfaceExplorer = lazy(
+  () => import("./pages/ReferenceSurfaceExplorer"),
+);
 const queryClient = new QueryClient();
 
 export const App = () => (
@@ -36,22 +43,19 @@ export const App = () => (
             }
           >
             <Routes>
-              <Route path="/" element={<ReferenceDatabase />} />
+              <Route path="/" element={<ReferenceHome />} />
               <Route path="/database" element={<ReferenceDatabase />} />
               <Route path="/targets/:geneId" element={<ReferenceDetail />} />
               <Route path="/evidence" element={<Evidence />} />
               <Route path="/compare" element={<ReferenceCompare />} />
-              <Route
-                path="/analysis"
-                element={<Navigate to="/evidence#cohort-analysis" replace />}
-              />
+              <Route path="/analysis" element={<Evidence title="Analysis" />} />
               <Route
                 path="/visualizations"
-                element={<Navigate to="/targets/FOLR1#expression" replace />}
+                element={<ReferenceVisualizations />}
               />
               <Route
                 path="/surface-explorer"
-                element={<Navigate to="/docs#future" replace />}
+                element={<ReferenceSurfaceExplorer />}
               />
               <Route path="/docs" element={<ReferenceMethods />} />
               <Route path="/help" element={<ReferenceHelp />} />

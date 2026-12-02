@@ -4,14 +4,16 @@ import { Layout } from "@/components/Layout";
 import { CohortWorkspace } from "@/components/evidence/CohortWorkspace";
 import { ReferenceEvidence } from "@/components/evidence/ReferenceEvidence";
 
-export default function Evidence() {
+export default function Evidence({
+  title = "Evidence workspace",
+}: { title?: string } = {}) {
   return (
     <Layout>
-      <div className="mx-auto w-full min-w-0 max-w-7xl space-y-8 px-4 py-6 sm:px-6 lg:px-8">
+      <div className="w-full min-w-0 space-y-6">
         <header className="space-y-3 border-b pb-5">
           <p className="eyebrow text-primary">CellSurf / Research tools</p>
           <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-            Evidence workspace
+            {title}
           </h1>
           <p className="max-w-3xl text-sm leading-6 text-muted-foreground">
             Inspect bundled normal-tissue RNA profiles and compare your own

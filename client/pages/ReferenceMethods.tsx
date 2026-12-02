@@ -6,12 +6,10 @@ export default function ReferenceMethods() {
   return (
     <Layout>
       <p className="eyebrow mb-2">Methods, provenance & API</p>
-      <h1 className="text-3xl font-bold tracking-tight">
-        Know what the evidence supports
-      </h1>
+      <h1 className="text-3xl font-bold tracking-tight">Documentation</h1>
       <p className="mb-5 mt-2 text-muted-foreground">
-        Implemented measurements, reproducible calculations, and explicit limits
-        of this CellSurf release.
+        Know what the evidence supports: implemented measurements, reproducible
+        calculations, and explicit limits of this CellSurf release.
       </p>
       <ReferenceNotice />
       <div className="mt-6 grid gap-6 lg:grid-cols-[220px_1fr]">

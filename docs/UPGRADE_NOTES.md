@@ -53,3 +53,21 @@ Final HTTP checks also found a Vite Preview allowlist defect: the root HTML entr
 ## GitHub source delivery
 
 The tested refinement was pushed to the existing `fredoc20231-cmyk/CellSurf` main branch without force or history rewriting. GitHub API verification matched implementation commit `d9508dab9c848b6f242c3f8722094be4a5cc8234`; the GitHub clone's full tree matched the tested Manus-managed checkpoint. A following documentation-only commit records completion. Source delivery and a managed checkpoint do not publish the application.
+
+## Requested seven-section left-panel extension
+
+The primary left menu now uses **Home, Database, Analysis, Visualizations, Surface Explorer, Documentation, Help**, in that order. The original teal masthead, accessible mobile menu, global gene search, and contextual navigation are retained. Home is a dedicated search and actual-coverage dashboard; Database and existing record, comparison, evidence, and release resources remain available. Analysis directly renders the supported local/reference workspace at `/analysis`, without a redirect.
+
+Visualizations uses actual bundled category-level RNA values, with profile/heatmap views, explicit linear/log1p mapping, one shared heatmap domain, cultured-category exclusion, round-trip numeric table text, and complete-record exports. Missing observations and measured zero remain distinct. Unsupported or oversized URL requests fail visibly rather than producing a partial plot.
+
+Surface Explorer reuses the catalog's exact search, measured-category TPM, descriptive specificity, cultured-category, and sorting semantics. Cross-page selections, real record navigation, bounded comparison, and complete all-filtered/selected exports are connected. The evidence matrix and scoped missingness state explicitly that RNA does not establish membrane localization, extracellular accessibility, reagent validation, druggability, or clinical suitability.
+
+**Total Targets** uses the actual available reference-record count. **Druggable** is **Not evaluated**, not zero. The requested **10,245** and **3,182** are preserved separately as **unverified requested figures, not loaded catalog totals**. This qualification is an implementation choice required by the absence of a dataset supporting those figures; it is not evidence that the user supplied or approved a biological classification. The seven-section interface does not manufacture records to satisfy the requested numbers.
+
+### Extension verification
+
+The integrated `pnpm check` passed **511 tests across 35 files**, TypeScript checks, bundled reference-integrity validation, and both client/server production builds. Frozen-lockfile installation and the complete dependency audit passed with **zero known vulnerabilities**. Changed source files pass Prettier and `git diff --check`.
+
+HTTP checks confirmed all seven requested SPA paths and exact route-manifest labels return 200, the catalog contains 41 actual records with a matching release header/fingerprint, and the historical Surface Explorer API remains 503. The raw biological JSON and both article TSV SHA-256 hashes are unchanged. `upstreamAuthenticated` and `scientificReleaseReady` remain false, as required by the unresolved scientific gates. No browser-based visual audit or production publication was performed for this extension.
+
+A targeted read-only integration review found no confirmed important blockers in the seven-section design, metric boundaries, numeric mappings, catalog filtering, report completeness, or cohort privacy. Its independent focused regression run passed **127 tests across 12 files**. This is code/test evidence, not upstream scientific authentication or a browser-based visual audit.

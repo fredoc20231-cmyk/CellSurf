@@ -4,7 +4,7 @@ This brief is ready to paste into the interface builder for the existing CellSur
 
 **Repository:** https://github.com/fredoc20231-cmyk/CellSurf
 
-**Repository-specific status:** Repository access was granted during this task and the application was inspected and upgraded. The supported implementation now has distinct catalog, gene-record, comparison, local-cohort, release-quality, methods, and help pages. It remains a bundled GTEx v8 RNA-only reference; this brief includes further platform requirements that are not all implemented. The builder must preserve that distinction.
+**Repository-specific status:** Repository access was granted during this task and the application was inspected and upgraded. The supported implementation includes a left-panel research shell, distinct Home, Database, Analysis, Visualizations, Surface Explorer, Documentation and Help resources, plus records, comparison and release quality. It remains a bundled GTEx v8 RNA-only reference; this brief includes further platform requirements that are not all implemented. The builder must preserve that distinction.
 
 ## Existing implementation to preserve
 
@@ -19,6 +19,14 @@ The implemented `/release` page and `GET /api/reference-release` expose a determ
 Do not restore the old simulated pages or unverified target rankings. The historical target, live-refresh, learning, and surface-explorer APIs are intentionally quarantined. Future surface-protein, antibody, ontology, and instrument-aware panel features require actual evidence and backend contracts before being exposed.
 
 For the next visual refinement, prioritize the existing catalog/filter hierarchy, record-section navigation, readable comparison matrices, coherent local-analysis tables, responsive filter interactions, and accessible loading/error states. Add no fabricated counts, live-data labels, login controls, or therapeutic confidence scores. Refer to `README.md` and `SCIENTIFIC_RELEASE.md` for the implemented scope.
+
+### Required left-panel navigation and metrics
+
+Use a persistent desktop left menu and an original compact scientific masthead. The primary labels and routes must be exactly: **Home** `/`; **Database** `/database`; **Analysis** `/analysis`; **Visualizations** `/visualizations`; **Surface Explorer** `/surface-explorer`; **Documentation** `/docs`; **Help** `/help`. Keep Compare and Data & quality as secondary tools. Do not replace the requested sections with redirects or restore the historical simulated pages. On mobile, use a clearly labelled collapsible panel with keyboard controls.
+
+Home is a real search/coverage dashboard. Analysis connects the existing browser-local reference/cohort tools. Visualizations displays actual category-level RNA with labeled scales, legends, missingness, exact tables and complete exports. Surface Explorer filters RNA candidates and exposes evidence gaps; it does not certify surface localization, accessibility, antibody validation or druggability.
+
+Display **Total Targets** with the actual available bundled gene-record count and its scope; **Druggable** stays **Not evaluated** until supported data exists. The supplied figures **10,245** total targets and **3,182** druggable must remain explicitly labelled **Requested figures — unverified, not loaded catalog counts**. Never turn them into factual database totals merely to resemble a larger atlas.
 
 ## Connect the existing application
 
@@ -73,7 +81,7 @@ Use brief functional copy: **Search surface markers**, **Inspect supporting evid
 
 ### 3. Shared application shell
 
-Create a compact top header with the CellSurf wordmark, a persistent search field, and Help. Add primary navigation for **Markers**, **Cell Types & Tissues**, **Compare**, **Panel Workspace**, **Datasets**, and **Methods & API**. Show **Saved Work** only when there is a real persistence mechanism. Public browsing should not require login; request login for private or account-specific actions only if the existing application supports it.
+Create a compact top header with the CellSurf wordmark and persistent search field, paired with a desktop **left menu panel**. Use the exact primary navigation order **Home, Database, Analysis, Visualizations, Surface Explorer, Documentation, Help**. Keep **Compare** and **Data & quality** as secondary resources. Introduce cell-type, panel, or saved-work resources only when supported and separately requested; do not replace the requested primary menu with them. Public browsing should not require login; request login for private or account-specific actions only if the existing application supports it.
 
 Below the header, use breadcrumbs, a clear page title, and compact contextual actions. Show the current CellSurf dataset release and its release date where supplied by the backend. A source's retrieval date, its own update date, and CellSurf's release date are distinct fields; do not display today's date as “last updated.”
 
