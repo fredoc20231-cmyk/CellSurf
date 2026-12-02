@@ -13,6 +13,8 @@ pnpm test      # Unit, API, Node production, and Netlify regression tests
 pnpm build     # dist/spa and dist/server/node-build.mjs
 pnpm start     # Production listener; respects PORT
 pnpm audit     # Audit installed production and development dependencies
+pnpm validate:reference # Bundled structural checks, canonical SHA-256 and coverage
+pnpm check     # Typecheck, tests, reference integrity and production build
 ```
 
 `pnpm-workspace.yaml` records reviewed lifecycle-script permissions and compatible dependency-security overrides. Do not use interactive build approval or bypass the lockfile in CI. The production Dockerfile installs the pinned dependencies, builds the frontend/server, and runs as a non-root user. Health is `GET /api/health`; it reports service availability, not scientific data validity.
@@ -27,13 +29,17 @@ The home and `/database` routes provide case-insensitive gene-symbol search, OR-
 
 `/evidence` provides reference calculations, a local JSON cohort workspace, Wilson prevalence intervals, descriptive log2 contrast, Pareto eligibility, and patient-level complete-case AND/OR detection. Files stay in browser memory. Aggregate exports include analysis settings but no raw patient rows or patient identifiers. The synthetic template is only a schema example. Do not upload identifiable medical records.
 
+`/release` exposes the exact canonical bundled-content fingerprint, actual coverage/missingness, structural checks, unresolved provenance, and scientific-release blockers. `GET /api/reference-release` provides the same versioned manifest. The API validates the bundle before serving it; client response checks reject inconsistent summaries and duplicate categories. Evidence responses retain their JSON contracts and identify their release using `X-CellSurf-Reference-Release`.
+
+JSON research reports include complete reference records, release identity, allowlisted search/selection context, methods, limitations, and a canonical payload SHA-256. Reports refetch release-consistent records and reject stale mixed-release data. Local report verification accepts JSON up to 5 MB and runs without uploading the file. Checksums are unkeyed content-consistency checks, not signatures, source authentication, or scientific validity. Patient cohorts are not included in reference reports.
+
 `/docs` and `/help` explain the current methods, actual API, search behavior, privacy, and missing capabilities. Historical analysis URLs redirect to supported workflows or the documented evidence gaps. Historical simulated API families remain HTTP 503 and are not imported into the active server.
 
 ## Application structure
 
 `client/pages/Reference*.tsx` owns the supported catalog, record, comparison, methods, and help pages. `client/components/Layout.tsx` provides original teal scientific branding, search, navigation, and honest reference status. `client/components/evidence/` separates reference and local-analysis panels. `client/lib/reference.ts` validates API shapes and performs safe reference CSV export; `client/lib/catalog.ts` contains tested search and numeric URL helpers.
 
-`shared/evidence.ts` reads the unchanged bundled RNA snapshot. `shared/cohort.ts` and `shared/prioritization.ts` enforce independent, unpaired patient data conventions and preserve incomplete observations and scientific limits.
+`shared/evidence.ts` reads the unchanged bundled RNA snapshot after `shared/reference-integrity.ts` validates it. `shared/reference-release.ts` defines the client-safe manifest contract; `server/reference-release.ts` computes the Node-side fingerprint. `client/lib/release.ts`, `researchReport.ts`, and `reportReader.ts` implement release-consistent API reads, reproducible exports, and race-safe local verification. `shared/cohort.ts` and `shared/prioritization.ts` enforce independent, unpaired patient data conventions and preserve incomplete observations and scientific limits.
 
 `server/index.ts` registers supported evidence, health, and configured contact APIs. `server/production.ts` provides tested Express 5 SPA/API/static handling. `server/node-build.ts` validates the production port and drains connections on shutdown. `netlify/functions/api.ts` applies the same server contracts to Netlify functions, with rewritten-path and malformed-body tests. `public/manus-routes.json` declares all page routes for managed Preview.
 
@@ -46,6 +52,8 @@ Optional contact delivery requires both `RESEND_API_KEY` and `RESEND_FROM`; `CON
 ## Scientific release gates
 
 The snapshot declares GTEx Portal API v2, gtex_v8, GENCODE v26, and median TPM but lacks independently authenticated upstream files, retrieval dates, and response digests. The 41 gene profiles and 54 reference categories are not the complete surfaceome. No curated scientific data values were changed in this upgrade.
+
+`pnpm validate:reference` checks bundled content integrity, not scientific readiness. `pnpm validate:reference --scientific` deliberately exits nonzero while provenance, licensing, surface-evidence, and clinical-benchmark gates remain unresolved. This distinction prevents passing code checks from being presented as biological validation.
 
 Cell-type ontologies, protein isoform mapping, extracellular accessibility evidence, claim-level publication provenance, antibody validation, instrument-aware panel optimization, and durable user workspaces are future capabilities. They must not be inferred from RNA measurements or simulated during an upstream outage. See [scientific release limits](SCIENTIFIC_RELEASE.md) and [advanced domain requirements](docs/SCIENTIFIC_PLATFORM_REQUIREMENTS.md).
 

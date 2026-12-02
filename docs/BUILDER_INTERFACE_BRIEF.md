@@ -4,13 +4,17 @@ This brief is ready to paste into the interface builder for the existing CellSur
 
 **Repository:** https://github.com/fredoc20231-cmyk/CellSurf
 
-**Repository-specific status:** Repository access was granted during this task and the application was inspected and upgraded. The supported implementation now has distinct catalog, gene-record, comparison, local-cohort, methods, and help pages. It remains a bundled GTEx v8 RNA-only reference; this brief includes further platform requirements that are not all implemented. The builder must preserve that distinction.
+**Repository-specific status:** Repository access was granted during this task and the application was inspected and upgraded. The supported implementation now has distinct catalog, gene-record, comparison, local-cohort, release-quality, methods, and help pages. It remains a bundled GTEx v8 RNA-only reference; this brief includes further platform requirements that are not all implemented. The builder must preserve that distinction.
 
 ## Existing implementation to preserve
 
 Use React 18, TypeScript, Vite, Tailwind 3, Radix components, React Router, React Query, and Express 5. Prefer the pinned pnpm toolchain. Keep `client/components/Layout.tsx` and `client/global.css` as the current original teal scientific design foundation. Supported pages are `client/pages/ReferenceDatabase.tsx`, `ReferenceDetail.tsx`, `ReferenceCompare.tsx`, `ReferenceMethods.tsx`, `ReferenceHelp.tsx`, and `Evidence.tsx`; the latter is decomposed into `client/components/evidence/`.
 
 The API contracts are `GET /api/evidence` and `GET /api/evidence/:gene`. The current catalog is a small complete array, so search/filter/pagination are client-side. `client/lib/reference.ts` validates response shapes; `client/lib/catalog.ts` implements tested search semantics. Preserve URL-restorable filters and explicit all-filtered versus selected exports. Local cohort data must stay in browser memory, and raw patient rows must not appear in aggregate exports.
+
+The implemented `/release` page and `GET /api/reference-release` expose a deterministic canonical bundled-content SHA-256, actual coverage, structural checks, provenance gaps, and scientific-release blockers. Preserve the distinction between content integrity and upstream authenticity. Do not turn a passed checksum into a source-verified or surface-validated badge. Evidence responses identify their release in `X-CellSurf-Reference-Release` without changing the profile/array bodies.
+
+`ResearchReportButton.tsx` and `client/lib/researchReport.ts` export complete reference records with release identity, view context, methods, limitations, and a canonical payload checksum. Exports reject stale mixed-release data; existing CSV actions remain available. Local report verification on `/release` runs in browser memory with a 5 MB limit and superseded-read protection. Do not upload selected files or add their names, raw rows, or identifiers to reports. A matching unkeyed checksum is not authorship or biological validation.
 
 Do not restore the old simulated pages or unverified target rankings. The historical target, live-refresh, learning, and surface-explorer APIs are intentionally quarantined. Future surface-protein, antibody, ontology, and instrument-aware panel features require actual evidence and backend contracts before being exposed.
 
@@ -48,17 +52,17 @@ Use a light theme with these starting design tokens. Adjust specific combination
 
 ```css
 --cs-ink: #183044;
---cs-brand: #006D77;
---cs-brand-hover: #00545C;
---cs-link: #185F91;
---cs-canvas: #F5F7F9;
---cs-surface: #FFFFFF;
---cs-border: #D5DEE5;
+--cs-brand: #006d77;
+--cs-brand-hover: #00545c;
+--cs-link: #185f91;
+--cs-canvas: #f5f7f9;
+--cs-surface: #ffffff;
+--cs-border: #d5dee5;
 --cs-muted: #536574;
---cs-positive: #246B49;
+--cs-positive: #246b49;
 --cs-warning: #855400;
---cs-critical: #A62E39;
---cs-focus: #185F91;
+--cs-critical: #a62e39;
+--cs-focus: #185f91;
 ```
 
 Use Source Sans 3 for the interface when available, with an existing suitable sans-serif font or system font as fallback. Use IBM Plex Mono or a system monospace for accessions, gene symbols where appropriate, and query syntax. Body text should normally be 16px; compact table text may be 14px when readable. Use a restrained 4px spacing scale, modest 4–6px corner radii, fine borders, and little or no shadow.

@@ -82,6 +82,40 @@
   .eyebrow {
     @apply text-xs font-semibold uppercase tracking-[0.13em] text-primary;
   }
+  .reference-strip {
+    @apply border-t-[3px] border-t-primary bg-slate-100 text-slate-600;
+  }
+  .research-search {
+    @apply rounded-md border border-teal-200 bg-white p-4 md:p-5;
+    border-left: 4px solid hsl(var(--primary));
+  }
+  .evidence-scope {
+    @apply rounded-md border bg-white px-4 py-3;
+  }
+  .evidence-scope-grid {
+    @apply grid gap-x-4 gap-y-3 sm:grid-cols-2 xl:grid-cols-5;
+  }
+  .scope-item {
+    @apply border-l-2 border-amber-300 pl-3;
+  }
+  .scope-item-available {
+    @apply border-l-primary;
+  }
+  .table-scroll {
+    @apply max-w-full overflow-x-auto bg-white;
+  }
+  .record-section-nav a {
+    @apply inline-flex min-h-10 items-center border-b-2 border-transparent px-3 text-sm font-semibold text-muted-foreground hover:bg-slate-50 hover:text-primary;
+  }
+  .record-section-nav a[aria-current="location"] {
+    @apply border-primary text-primary;
+  }
+  .filter-chip {
+    @apply inline-flex min-h-9 items-center gap-2 rounded border bg-white px-2.5 py-1 text-xs text-foreground hover:border-primary;
+  }
+  section[id] {
+    scroll-margin-top: 1.5rem;
+  }
   .scientific-table {
     @apply w-full text-left text-sm;
     border-collapse: collapse;
@@ -90,15 +124,36 @@
     @apply pb-3 text-left text-sm text-muted-foreground;
   }
   .scientific-table th {
-    @apply border-b bg-slate-50 px-4 py-3 text-xs font-semibold text-slate-600;
+    @apply border-b bg-slate-50 px-4 py-2.5 text-xs font-semibold text-slate-600;
   }
   .scientific-table td {
-    @apply border-b px-4 py-3 align-top;
+    @apply border-b px-4 py-2.5 align-top;
+  }
+  .scientific-table th[scope="row"] {
+    vertical-align: top;
+  }
+  .scientific-table thead th {
+    white-space: nowrap;
+  }
+  .scientific-table tbody tr[aria-selected="true"] {
+    @apply bg-teal-50;
+  }
+  .evidence-matrix {
+    min-width: 640px;
+  }
+  .evidence-matrix th[scope="row"] {
+    width: 24%;
+  }
+  .evidence-matrix td:nth-child(2) {
+    width: 25%;
   }
   .scientific-table tbody tr:hover {
     @apply bg-slate-50;
   }
   .scientific-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  .scientific-table tbody tr:last-child th[scope="row"] {
     border-bottom: 0;
   }
   .scientific-table .numeric {

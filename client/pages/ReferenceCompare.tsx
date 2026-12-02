@@ -2,6 +2,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { Layout } from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import { ReferenceNotice, ReferenceState } from "@/components/ReferenceState";
+import { ResearchReportButton } from "@/components/ResearchReportButton";
 import {
   exportReference,
   formatNumber,
@@ -103,6 +104,11 @@ export default function ReferenceCompare() {
               >
                 Export selected complete matrix
               </Button>
+              <ResearchReportButton
+                records={overflow ? [] : records}
+                scope="comparison"
+                label="Complete-record research report (JSON)"
+              />
             </div>
             <div className="mt-4 flex flex-wrap gap-2">
               {requested.map((gene) => (

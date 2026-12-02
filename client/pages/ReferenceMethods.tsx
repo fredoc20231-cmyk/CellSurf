@@ -21,6 +21,7 @@ export default function ReferenceMethods() {
               ["snapshot", "Reference snapshot"],
               ["calculations", "Reference calculations"],
               ["cohort", "Local cohort methods"],
+              ["integrity", "Integrity & reports"],
               ["api", "Public API"],
               ["future", "Not implemented"],
             ].map(([id, text]) => (
@@ -129,9 +130,52 @@ export default function ReferenceMethods() {
               Open local analysis workspace
             </Link>
           </section>
+          <section id="integrity" className="panel">
+            <h2 className="text-xl font-semibold">
+              Reference integrity and reproducible reports
+            </h2>
+            <p className="mt-3">
+              The bundled reference is validated before serving: identifiers and
+              category labels must be unique, measurements finite and
+              nonnegative, and unknown category keys are rejected. Missing
+              values remain missing. API response summaries are checked against
+              their complete measured values before display or export.
+            </p>
+            <p className="mt-3">
+              The release SHA-256 fingerprints canonical bundled JSON, with
+              sorted object keys and preserved array order. It is not a raw
+              upstream-response digest, signature, or proof of source
+              authenticity. The release-quality page lists actual coverage,
+              integrity checks, and unresolved scientific-release blockers.
+            </p>
+            <p className="mt-3">
+              JSON research reports include complete reference records, release
+              identity, allowlisted view context, methods, and limitations.
+              Export refetches the catalog and checks its release header and
+              record consistency; a changed reference must be reloaded before
+              export. A separate SHA-256 covers the canonical report payload.
+              Verification runs locally in the browser and does not upload the
+              file. A matching unkeyed checksum does not establish authorship or
+              scientific validity.
+            </p>
+            <Link
+              className="mt-3 inline-block text-primary underline"
+              to="/release"
+            >
+              Inspect release checks and verify a report
+            </Link>
+          </section>
           <section id="api" className="panel">
             <h2 className="text-xl font-semibold">Implemented public API</h2>
             <div className="mt-4 space-y-4 text-sm">
+              <p>
+                <code>GET /api/reference-release</code> returns the versioned
+                release manifest, canonical SHA-256, actual coverage, content
+                checks, and scientific-release blockers. Evidence responses
+                expose <code>X-CellSurf-Reference-Release</code> to detect
+                mixed-release exports; existing JSON profile and catalog shapes
+                are unchanged.
+              </p>
               <p>
                 <code>GET /api/evidence</code> returns the complete bundled
                 reference array. The current catalog is small and

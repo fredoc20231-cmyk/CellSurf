@@ -16,7 +16,9 @@ export default defineConfig(({ mode }) => ({
       ".builder.my",
     ],
     fs: {
-      allow: ["./client", "./shared"],
+      // The SPA entrypoint lives at the root; allow that exact file, not the
+      // whole repository (which would unnecessarily expose backend sources).
+      allow: ["./client", "./shared", path.resolve(__dirname, "index.html")],
       deny: [".env", ".env.*", "*.{crt,pem}", "**/.git/**", "server/**"],
     },
   },

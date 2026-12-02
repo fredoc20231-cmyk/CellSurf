@@ -12,6 +12,7 @@
     },
     { "path": "/surface-explorer", "title": "Surface evidence availability" },
     { "path": "/docs", "title": "Methods and API" },
+    { "path": "/release", "title": "Reference release and quality" },
     { "path": "/help", "title": "CellSurf help" }
   ]
 }

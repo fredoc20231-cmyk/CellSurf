@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { ArrowRight, Download, Filter, X } from "lucide-react";
+import { ArrowRight, Download, Filter, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Layout } from "@/components/Layout";
+import { EvidenceAvailability } from "@/components/EvidenceAvailability";
 import { ReferenceNotice, ReferenceState } from "@/components/ReferenceState";
+import { ResearchReportButton } from "@/components/ResearchReportButton";
 import {
   exportReference,
   formatNumber,
@@ -26,10 +28,14 @@ export default function ReferenceDatabase() {
   const excludeCultured = params.get("cultured") === "exclude";
   const selected = (params.get("selected") ?? "").split(",").filter(Boolean);
   const data = catalog.data ?? [];
-  const categories =
-    data[0]?.tissues
-      .filter((item) => !excludeCultured || !item.tissue.startsWith("Cells_"))
-      .map((item) => item.tissue) ?? [];
+  const allCategories = Array.from(
+    new Set(
+      data.flatMap((record) => record.tissues.map((item) => item.tissue)),
+    ),
+  );
+  const categories = allCategories.filter(
+    (category) => !excludeCultured || !category.startsWith("Cells_"),
+  );
   const invalidTissue = Boolean(
     tissue && !categories.includes(tissue) && data.length,
   );
@@ -52,6 +58,20 @@ export default function ReferenceDatabase() {
   const selectedRecords = data.filter((record) =>
     selected.includes(record.gene),
   );
+  const activeFilters = [
+    ...(tissue
+      ? [{ key: "tissue", label: `Category: ${formatTissue(tissue)}` }]
+      : []),
+    ...(minTpm > 0
+      ? [{ key: "tpm", label: `TPM ≥ ${formatNumber(minTpm)}` }]
+      : []),
+    ...(minTau > 0
+      ? [{ key: "tau", label: `τ ≥ ${formatNumber(minTau, 4)}` }]
+      : []),
+    ...(excludeCultured
+      ? [{ key: "cultured", label: "Cultured cells excluded" }]
+      : []),
+  ];
 
   function update(key: string, value: string, resetPage = true) {
     const next = new URLSearchParams(params);
@@ -71,10 +91,12 @@ export default function ReferenceDatabase() {
 
   return (
     <Layout>
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="eyebrow mb-2">Reference database / Homo sapiens</p>
-          <h1 className="text-3xl font-bold tracking-tight md:text-4xl">
+          <p className="eyebrow mb-1.5">
+            Human gene records · Normal-tissue bulk RNA
+          </p>
+          <h1 className="text-3xl font-bold tracking-tight">
             Explore marker evidence
           </h1>
           <p className="mt-2 max-w-3xl text-muted-foreground">
@@ -82,16 +104,18 @@ export default function ReferenceDatabase() {
             the evidence available in this release.
           </p>
         </div>
-        <Link
-          to="/evidence"
-          className="flex items-center gap-2 text-sm font-semibold text-primary"
-        >
-          Analyze a local cohort{" "}
-          <ArrowRight className="h-4 w-4" aria-hidden="true" />
-        </Link>
+        <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-primary">
+          <Link to="/release" className="underline underline-offset-4">
+            Data & quality
+          </Link>
+          <Link to="/evidence" className="flex items-center gap-2">
+            Analyze a local cohort{" "}
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
       </div>
       <ReferenceNotice />
-      <div className="mt-6">
+      <div className="mt-5">
         <ReferenceState
           loading={catalog.isPending}
           error={catalog.error}
@@ -100,45 +124,72 @@ export default function ReferenceDatabase() {
       </div>
       {!catalog.isPending && !catalog.error && (
         <>
-          <div className="mt-6 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-            <span className="evidence-label">{data.length} bundled genes</span>
-            <span className="evidence-label">
-              {data[0]?.tissues.length ?? 0} reference categories
-            </span>
-            <span className="uncertain-label">
-              Protein accessibility: not established
-            </span>
+          <form
+            className="research-search mb-4"
+            role="search"
+            aria-label="Catalog gene search"
+            onSubmit={(event) => {
+              event.preventDefault();
+              update("q", query.trim());
+            }}
+          >
+            <label className="mb-2 block font-semibold" htmlFor="gene-query">
+              Gene symbol
+            </label>
+            <div className="flex flex-wrap gap-2 sm:flex-nowrap">
+              <div className="relative w-full min-w-0 flex-1">
+                <Search
+                  className="absolute left-3 top-3 h-5 w-5 text-primary"
+                  aria-hidden="true"
+                />
+                <input
+                  id="gene-query"
+                  type="search"
+                  value={query}
+                  maxLength={100}
+                  onChange={(event) => update("q", event.target.value)}
+                  className="w-full rounded border py-2.5 pl-10 pr-3"
+                  placeholder="FOLR1, EPCAM…"
+                  aria-describedby="gene-query-help"
+                />
+              </div>
+              <Button type="submit" className="h-11">
+                Search records
+              </Button>
+            </div>
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-xs text-muted-foreground">
+              <p id="gene-query-help">
+                Partial symbol matches; comma-separated terms are OR. Search
+                updates as you type.
+              </p>
+              <Link
+                to="/help"
+                className="text-primary underline underline-offset-4"
+              >
+                Search help
+              </Link>
+            </div>
+          </form>
+          <EvidenceAvailability
+            variant="compact"
+            measurements={data.flatMap((record) => record.tissues)}
+          />
+          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+            <span>{data.length} bundled genes</span>
+            <span>{allCategories.length} reference categories</span>
+            <span>Homo sapiens · GTEx v8 · Median TPM</span>
           </div>
-          <div className="mt-5 flex flex-col items-start gap-6 lg:flex-row">
+          <div className="mt-5 flex flex-col items-start gap-5 lg:flex-row">
             <aside
+              id="catalog-filters"
               className={`${filtersOpen ? "block" : "hidden"} panel w-full shrink-0 lg:block lg:w-64`}
               aria-label="Catalog filters"
             >
-              <h2 className="mb-5 flex items-center gap-2 font-semibold">
-                <Filter className="h-4 w-4 text-primary" aria-hidden="true" />
+              <h2 className="mb-4 flex items-center gap-2 font-semibold">
+                <Filter className="h-4 w-4 text-primary" aria-hidden="true" />{" "}
                 Refine records
               </h2>
               <div className="space-y-5">
-                <div>
-                  <label
-                    className="mb-1 block text-sm font-semibold"
-                    htmlFor="gene-query"
-                  >
-                    Gene symbol
-                  </label>
-                  <input
-                    id="gene-query"
-                    type="search"
-                    value={query}
-                    maxLength={100}
-                    onChange={(event) => update("q", event.target.value)}
-                    className="w-full rounded border px-3 py-2 text-sm"
-                    placeholder="FOLR1, EPCAM…"
-                  />
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    Partial symbol matches; comma-separated terms are OR.
-                  </p>
-                </div>
                 <div>
                   <label
                     className="mb-1 block text-sm font-semibold"
@@ -197,15 +248,19 @@ export default function ReferenceDatabase() {
                     step={0.01}
                     value={minTau}
                     onChange={(event) => update("tau", event.target.value)}
+                    aria-describedby="minimum-tau-help"
                   />
-                  <p className="mt-1 text-xs text-muted-foreground">
+                  <p
+                    id="minimum-tau-help"
+                    className="mt-1 text-xs text-muted-foreground"
+                  >
                     Descriptive RNA specificity, not cell-type specificity or
                     safety.
                   </p>
                 </div>
                 <label className="flex items-start gap-2 text-sm">
                   <input
-                    className="mt-1 h-4 w-4"
+                    className="mt-1 h-4 w-4 shrink-0"
                     type="checkbox"
                     checked={excludeCultured}
                     onChange={(event) =>
@@ -233,11 +288,17 @@ export default function ReferenceDatabase() {
                     Normal-tissue RNA only. Cell-type, CD alias, antibody, and
                     surface-validation filters await independently sourced data.
                   </p>
+                  <Link
+                    to="/release"
+                    className="mt-2 inline-block text-primary underline underline-offset-4"
+                  >
+                    Review release boundaries
+                  </Link>
                 </div>
               </div>
             </aside>
             <section
-              className="min-w-0 w-full flex-1"
+              className="w-full min-w-0 flex-1"
               aria-label="Search results"
             >
               <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
@@ -246,6 +307,7 @@ export default function ReferenceDatabase() {
                     variant="outline"
                     className="lg:hidden"
                     aria-expanded={filtersOpen}
+                    aria-controls="catalog-filters"
                     onClick={() => setFiltersOpen(!filtersOpen)}
                   >
                     Filters
@@ -272,6 +334,7 @@ export default function ReferenceDatabase() {
                     variant="outline"
                     size="sm"
                     disabled={!results.length}
+                    aria-describedby="catalog-export-scope"
                     onClick={() =>
                       exportReference(
                         results,
@@ -279,34 +342,65 @@ export default function ReferenceDatabase() {
                       )
                     }
                   >
-                    <Download className="mr-2 h-4 w-4" aria-hidden="true" />
+                    <Download className="mr-2 h-4 w-4" aria-hidden="true" />{" "}
                     Export all {results.length} results
                   </Button>
+                  <ResearchReportButton
+                    records={results}
+                    scope="all_filtered"
+                    label="All-filtered report (JSON)"
+                  />
                 </div>
               </div>
+              <p
+                id="catalog-export-scope"
+                className="mb-3 text-xs text-muted-foreground"
+              >
+                CSV exports include complete category measurements, sources, and
+                limitations—not just this page or summary columns.
+              </p>
               {query && (
                 <div className="mb-3 flex items-center gap-2 text-sm">
                   Query: <code>{query}</code>
                   <button
+                    className="inline-flex h-9 w-9 items-center justify-center rounded hover:bg-slate-100"
                     onClick={() => update("q", "")}
                     aria-label="Clear gene query"
                   >
-                    <X className="h-4 w-4" />
+                    <X className="h-4 w-4" aria-hidden="true" />
                   </button>
                 </div>
               )}
+              {activeFilters.length > 0 && (
+                <div
+                  className="mb-3 flex flex-wrap gap-2"
+                  aria-label="Active filters"
+                >
+                  {activeFilters.map((filter) => (
+                    <button
+                      key={filter.key}
+                      className="filter-chip"
+                      onClick={() => update(filter.key, "")}
+                      aria-label={`Remove filter: ${filter.label}`}
+                    >
+                      {filter.label}{" "}
+                      <X className="h-3 w-3" aria-hidden="true" />
+                    </button>
+                  ))}
+                </div>
+              )}
               {selectedRecords.length > 0 && (
-                <div className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded border border-teal-200 bg-teal-50 px-4 py-3 text-sm">
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded border border-teal-200 bg-teal-50 px-4 py-2 text-sm">
                   <span>{selectedRecords.length} selected across pages</span>
-                  <div className="flex gap-3">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
                     <Link
-                      className="font-semibold text-primary underline"
+                      className="inline-flex min-h-9 items-center font-semibold text-primary underline"
                       to={`/compare?genes=${selectedRecords.map((record) => record.gene).join(",")}`}
                     >
                       Compare selected
                     </Link>
                     <button
-                      className="text-primary underline"
+                      className="min-h-9 text-primary underline"
                       onClick={() =>
                         exportReference(
                           selectedRecords,
@@ -316,8 +410,13 @@ export default function ReferenceDatabase() {
                     >
                       Export selected
                     </button>
+                    <ResearchReportButton
+                      records={selectedRecords}
+                      scope="selected"
+                      label="Selected report (JSON)"
+                    />
                     <button
-                      className="text-muted-foreground underline"
+                      className="min-h-9 text-muted-foreground underline"
                       onClick={() => update("selected", "", false)}
                     >
                       Clear selection
@@ -330,8 +429,19 @@ export default function ReferenceDatabase() {
                   The requested category is not available. Clear the category
                   filter to continue.
                 </div>
+              ) : !data.length ? (
+                <div className="panel py-10">
+                  <h2 className="font-semibold">
+                    No records in this bundled reference
+                  </h2>
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    The request completed without reference records. No
+                    measurements or surface evidence are available from this
+                    response.
+                  </p>
+                </div>
               ) : !results.length ? (
-                <div className="panel py-12">
+                <div className="panel py-10">
                   <h2 className="font-semibold">
                     No records match these filters
                   </h2>
@@ -343,8 +453,13 @@ export default function ReferenceDatabase() {
                 </div>
               ) : (
                 <>
-                  <div className="overflow-x-auto rounded-md border bg-white">
-                    <table className="scientific-table">
+                  <div
+                    className="table-scroll rounded-md border"
+                    role="region"
+                    aria-label="Reference search results table"
+                    tabIndex={0}
+                  >
+                    <table className="scientific-table min-w-[740px]">
                       <caption className="sr-only">
                         Bundled RNA reference records. Summary metrics{" "}
                         {excludeCultured ? "exclude" : "include"} cultured-cell
@@ -384,7 +499,10 @@ export default function ReferenceDatabase() {
                               )?.tpm
                             : stats.max;
                           return (
-                            <tr key={record.gene}>
+                            <tr
+                              key={record.gene}
+                              aria-selected={selected.includes(record.gene)}
+                            >
                               <td>
                                 <input
                                   type="checkbox"
@@ -394,17 +512,20 @@ export default function ReferenceDatabase() {
                                   aria-label={`Select ${record.gene}`}
                                 />
                               </td>
-                              <td>
+                              <th
+                                scope="row"
+                                className="!bg-transparent !text-sm"
+                              >
                                 <Link
                                   to={`/targets/${encodeURIComponent(record.gene)}`}
                                   className="font-mono font-semibold text-primary underline-offset-4 hover:underline"
                                 >
                                   {record.gene}
                                 </Link>
-                                <span className="mt-1 block text-xs text-muted-foreground">
+                                <span className="mt-1 block text-xs font-normal text-muted-foreground">
                                   Human · bulk RNA
                                 </span>
-                              </td>
+                              </th>
                               <td className="numeric font-mono">
                                 {formatNumber(value)}
                               </td>
@@ -430,13 +551,13 @@ export default function ReferenceDatabase() {
                       </tbody>
                     </table>
                   </div>
-                  <div className="mt-4 flex items-center justify-between gap-3 text-sm">
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm">
                     <span>
-                      Page {page} of {pageCount} ·{" "}
-                      {excludeCultured ? "52 non-cultured" : "54 total"}{" "}
-                      categories per reference gene
+                      Page {page} of {pageCount} · {categories.length}{" "}
+                      {excludeCultured ? "non-cultured" : "total"} reference
+                      categories
                     </span>
-                    <div className="flex gap-2">
+                    <nav aria-label="Results pagination" className="flex gap-2">
                       <Button
                         variant="outline"
                         size="sm"
@@ -453,7 +574,7 @@ export default function ReferenceDatabase() {
                       >
                         Next
                       </Button>
-                    </div>
+                    </nav>
                   </div>
                 </>
               )}

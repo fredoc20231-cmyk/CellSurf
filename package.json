@@ -18,7 +18,9 @@
     "start": "node dist/server/node-build.mjs",
     "test": "vitest --run",
     "format.fix": "prettier --write .",
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "validate:reference": "tsx scripts/validate-reference.ts",
+    "check": "pnpm typecheck && pnpm test && pnpm validate:reference && pnpm build"
   },
   "dependencies": {
     "cors": "^2.8.6",

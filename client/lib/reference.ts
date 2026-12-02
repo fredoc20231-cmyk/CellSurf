@@ -6,22 +6,82 @@ const summarySchema = z.object({
   max: z.number().finite().nonnegative().nullable(),
   tau: z.number().finite().min(0).max(1).nullable(),
 });
-export const referenceSchema = z.object({
-  gene: z.string(),
-  status: z.enum(["bundled_reference", "missing"]),
-  source: z.string(),
-  units: z.string(),
-  tissues: z.array(
-    z.object({
-      tissue: z.string(),
-      tpm: z.number().finite().nonnegative().nullable(),
-    }),
-  ),
-  all: summarySchema,
-  normal: summarySchema,
-  maximumCategory: z.string().nullable(),
-  limitations: z.string(),
-});
+export const referenceSchema = z
+  .object({
+    gene: z.string().regex(/^[A-Z0-9_.-]{1,64}$/),
+    status: z.enum(["bundled_reference", "missing"]),
+    source: z.string().min(1).max(4096),
+    units: z.literal("median TPM"),
+    tissues: z
+      .array(
+        z.object({
+          tissue: z.string().min(1).max(256),
+          tpm: z.number().finite().nonnegative().nullable(),
+        }),
+      )
+      .min(1)
+      .max(1000),
+    all: summarySchema,
+    normal: summarySchema,
+    maximumCategory: z.string().nullable(),
+    limitations: z.string().min(1).max(4096),
+  })
+  .superRefine((record, context) => {
+    const categories = record.tissues.map((item) => item.tissue);
+    if (new Set(categories).size !== categories.length)
+      context.addIssue({
+        code: "custom",
+        message: "Reference categories must be unique.",
+      });
+    const measured = record.tissues.filter(
+      (item): item is { tissue: string; tpm: number } => item.tpm !== null,
+    );
+    for (const key of ["all", "normal"] as const) {
+      const values = measured
+        .filter((item) => key === "all" || !item.tissue.startsWith("Cells_"))
+        .map((item) => item.tpm);
+      const max = values.length ? Math.max(...values) : null;
+      const tau =
+        max !== null && max > 0 && values.length > 1
+          ? values.reduce((sum, value) => sum + 1 - value / max, 0) /
+            (values.length - 1)
+          : null;
+      const summary = record[key];
+      const equal = (a: number | null, b: number | null) =>
+        a === b ||
+        (a !== null &&
+          b !== null &&
+          Math.abs(a - b) <= 1e-10 * Math.max(1, Math.abs(a), Math.abs(b)));
+      if (
+        summary.n !== values.length ||
+        !equal(summary.max, max) ||
+        !equal(summary.tau, tau)
+      )
+        context.addIssue({
+          code: "custom",
+          path: [key],
+          message: "Reference summary does not match its measured values.",
+        });
+    }
+    if (
+      record.maximumCategory === null
+        ? measured.length > 0
+        : !measured.some(
+            (item) =>
+              item.tissue === record.maximumCategory &&
+              item.tpm === record.all.max,
+          )
+    )
+      context.addIssue({
+        code: "custom",
+        message: "Maximum category does not match the measurements.",
+      });
+    if (record.status === "missing" && measured.length > 0)
+      context.addIssue({
+        code: "custom",
+        message: "Missing reference records cannot contain measured values.",
+      });
+  });
 export type ReferenceRecord = z.infer<typeof referenceSchema>;
 
 async function getJson(path: string, signal: AbortSignal) {

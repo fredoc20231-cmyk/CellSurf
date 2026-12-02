@@ -15,6 +15,7 @@ const ReferenceDetail = lazy(() => import("./pages/ReferenceDetail"));
 const ReferenceCompare = lazy(() => import("./pages/ReferenceCompare"));
 const ReferenceMethods = lazy(() => import("./pages/ReferenceMethods"));
 const ReferenceHelp = lazy(() => import("./pages/ReferenceHelp"));
+const ReferenceRelease = lazy(() => import("./pages/ReferenceRelease"));
 const queryClient = new QueryClient();
 
 export const App = () => (
@@ -54,6 +55,7 @@ export const App = () => (
               />
               <Route path="/docs" element={<ReferenceMethods />} />
               <Route path="/help" element={<ReferenceHelp />} />
+              <Route path="/release" element={<ReferenceRelease />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>

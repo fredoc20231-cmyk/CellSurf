@@ -5,6 +5,7 @@ import { evidenceCatalog, profile } from "../shared/evidence";
 import { handleDemo } from "./routes/demo";
 import { createContactHandler } from "./routes/contact";
 import { handleApiError } from "./api-error";
+import { referenceRelease } from "./reference-release";
 
 export const API_BODY_LIMIT = "32kb";
 
@@ -55,11 +56,17 @@ export function createServer() {
     });
   });
 
+  api.get("/reference-release", (_req, res) => {
+    res.json(referenceRelease);
+  });
+
   // Keep the public catalogue array and individual profile contracts unchanged.
   api.get("/evidence", (_req, res) => {
+    res.set("X-CellSurf-Reference-Release", referenceRelease.releaseId);
     res.json(evidenceCatalog());
   });
   api.get("/evidence/:gene", (req, res) => {
+    res.set("X-CellSurf-Reference-Release", referenceRelease.releaseId);
     const gene = req.params.gene.trim().toUpperCase();
     if (!/^[A-Z0-9_.-]{1,64}$/.test(gene)) {
       res.status(400).json({
