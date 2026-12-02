@@ -49,3 +49,7 @@ Use `BUILDER_INTERFACE_BRIEF.md` for the original professional interface handoff
 The read-only review identified an all-filtered report completeness gap across release changes. Export now recomputes the full filtered result set from the fresh catalog using the same effective query, category, threshold, sort, and cultured-category settings as the UI, and rejects a changed set rather than silently omitting newly matching records. Explicit selected-record exports retain their subset scope.
 
 Final HTTP checks also found a Vite Preview allowlist defect: the root HTML entrypoint was excluded even though APIs and production builds worked. The allowlist now permits only the exact root `index.html` in addition to client/shared source, retaining root-configuration, backend, and secret restrictions. Real Vite HTTP regressions cover home, catalog, release, and record routes plus blocked filesystem requests. Report contexts canonicalize supported lowercase/encoded/trailing-slash routes while rejecting external and malformed paths.
+
+## GitHub source delivery
+
+The tested refinement was pushed to the existing `fredoc20231-cmyk/CellSurf` main branch without force or history rewriting. GitHub API verification matched implementation commit `d9508dab9c848b6f242c3f8722094be4a5cc8234`; the GitHub clone's full tree matched the tested Manus-managed checkpoint. A following documentation-only commit records completion. Source delivery and a managed checkpoint do not publish the application.
