@@ -8,7 +8,7 @@
 - [x] Made supported analysis and measured expression visualization discoverable; unsupported historical features stay quarantined and missing data remains missing.
 - [x] Updated methods, help, README, agent guidance, and repository-specific bilder.io / Builder.io instructions to distinguish implemented capabilities from future surface-marker enhancements.
 - [x] Completed a read-only implementation check and fixed its confirmed invalid-record and Docker-context findings. Typecheck, regression suite, production build, dependency audit, and HTTP smoke checks are release evidence; no claim of a browser-based visual audit, actual Docker image build, live Netlify deployment, or production publication is made.
-- [x] Save tested source changes to GitHub main and a managed checkpoint without publishing automatically. Commit and push receipts establish delivery; publication remains a separate action.
+- [ ] Push tested changes to GitHub main: blocked by HTTP 403 from both authorized GitHub credentials. The application is saved as a Manus-managed checkpoint; publication remains a separate action. Grant the integration repository write access to complete GitHub delivery.
 
 ## Remaining platform work
 
