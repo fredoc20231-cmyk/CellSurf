@@ -1,164 +1,33 @@
-# Fusion Starter
+# CellSurf development guidance
 
-A production-ready full-stack React application template with integrated Express server, featuring React Router 6 SPA mode, TypeScript, Vitest, Zod and modern tooling.
+CellSurf uses React 18, TypeScript, Vite, React Router, React Query, Tailwind CSS 3, Radix UI, and Express 5. Prefer the repository-pinned pnpm toolchain and preserve the lockfile. Read `README.md` and `SCIENTIFIC_RELEASE.md` before changing scientific behavior.
 
-While the starter comes with a express server, only create endpoint when strictly neccesary, for example to encapsulate logic that must leave in the server, such as private keys handling, or certain DB operations, db...
+## Scientific integrity
 
-## Tech Stack
+The supported reference is a bundled GTEx v8 bulk RNA snapshot, not a verified surface-protein atlas. Keep RNA expression, plasma-membrane localization, extracellular accessibility, reagent validation, and clinical suitability separate. Never manufacture biological values, substitute simulated data after upstream failures, or label an unverified candidate as validated.
 
-- **PNPM**: Prefer pnpm
-- **Frontend**: React 18 + React Router 6 (spa) + TypeScript + Vite + TailwindCSS 3
-- **Backend**: Express server integrated with Vite dev server
-- **Testing**: Vitest
-- **UI**: Radix UI + TailwindCSS 3 + Lucide React icons
+Historical target, refresh, learning, and surface-explorer APIs remain quarantined. Do not import or register the old simulated services in the active API. Historical frontend files are retained for audit; they are not the supported page routes.
 
-## Project Structure
+Preserve missing observations as missing, not zero. Local cohort uploads must stay in browser memory; aggregate exports must exclude raw patient rows and identifiers. Keep unpaired independent-patient assumptions and limitations visible. Changes to statistical calculations require regression tests and an explicit method explanation.
 
-```
-client/                   # React SPA frontend
-├── pages/                # Route components (Index.tsx = home)
-├── components/ui/        # Pre-built UI component library
-├── App.tsx                # App entry point and with SPA routing setup
-└── global.css            # TailwindCSS 3 theming and global styles
+## Code organization
 
-server/                   # Express API backend
-├── index.ts              # Main server setup (express config + routes)
-└── routes/               # API handlers
+`client/App.tsx` defines lazy-loaded SPA routes. Supported catalog and record pages are `client/pages/Reference*.tsx`; local analysis is in `client/pages/Evidence.tsx` and `client/components/evidence/`. Reuse the shared shell, `client/global.css` tokens, and existing UI components. Use meaningful labels, semantic table headers, keyboard-operable controls, and responsive overflow handling.
 
-shared/                   # Types used by both client & server
-└── api.ts                # Example of how to share api interfaces
-```
+`client/lib/reference.ts` validates public API shapes and exports complete reference records. `client/lib/catalog.ts` contains catalog search, sort, and URL-number helpers. Keep URL state reproducible and distinguish all-filtered, selected, and page-only export scope.
 
-## Key Features
+`shared/evidence.ts`, `shared/cohort.ts`, and `shared/prioritization.ts` own scientific calculations. `server/index.ts` exposes supported APIs, `server/production.ts` handles production SPA/static routing, and `netlify/functions/api.ts` adapts the same server to Netlify. Do not create endpoints unless a real contract or server-only behavior requires them.
 
-## SPA Routing System
+## Runtime, security, and verification
 
-The routing system is powered by React Router 6:
+The development server runs on port 3000 by default and respects `PORT`. Production runs `dist/server/node-build.mjs`. Keep `/api/health` a service-health response, not a scientific-validity or live-data assertion. Unknown API requests must return JSON 404, and missing static assets must not become executable HTML.
 
-- `client/pages/Index.tsx` represents the home page.
-- Routes are defined in `client/App.tsx` using the `react-router-dom` import
-- Route files are located in the `client/pages/` directory
+Keep secrets in environment configuration, not Git or client bundles. `.env` files are ignored except `.env.example`. Unconfigured contact delivery must remain unavailable, not report success. Preserve input bounds, request timeouts, no-PII logging, and explicit provider failure handling.
 
-For example, routes can be defined with:
+Run `pnpm install --frozen-lockfile`, `pnpm typecheck`, `pnpm test`, `pnpm build`, and `pnpm audit` after material changes. Keep lifecycle permissions and security overrides in `pnpm-workspace.yaml`. Tests cover scientific edge cases, local-analysis safety, API behavior, production routing, Netlify request parsing, and supported page rendering.
 
-```typescript
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+Update `public/manus-routes.json` when page routes change. New capabilities must be documented as implemented, disabled, or future—never presented as working solely because a button or page exists. Source-code checkpoints and publication are separate actions.
 
-<Routes>
-  <Route path="/" element={<Index />} />
-  {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-  <Route path="*" element={<NotFound />} />
-</Routes>;
-```
+## Builder interface handoff
 
-### Styling System
-
-- **Primary**: TailwindCSS 3 utility classes
-- **Theme and design tokens**: Configure in `client/global.css` 
-- **UI components**: Pre-built library in `client/components/ui/`
-- **Utility**: `cn()` function combines `clsx` + `tailwind-merge` for conditional classes
-
-```typescript
-// cn utility usage
-className={cn(
-  "base-classes",
-  { "conditional-class": condition },
-  props.className  // User overrides
-)}
-```
-
-### Express Server Integration
-
-- **Development**: Single port (8080) for both frontend/backend
-- **Hot reload**: Both client and server code
-- **API endpoints**: Prefixed with `/api/`
-
-#### Example API Routes
-- `GET /api/ping` - Simple ping api
-- `GET /api/demo` - Demo endpoint  
-
-### Shared Types
-Import consistent types in both client and server:
-```typescript
-import { DemoResponse } from '@shared/api';
-```
-
-Path aliases:
-- `@shared/*` - Shared folder
-- `@/*` - Client folder
-
-## Development Commands
-
-```bash
-pnpm dev        # Start dev server (client + server)
-pnpm build      # Production build
-pnpm start      # Start production server
-pnpm typecheck  # TypeScript validation
-pnpm test          # Run Vitest tests
-```
-
-## Adding Features
-
-### Add new colors to the theme
-
-Open `client/global.css` and `tailwind.config.ts` and add new tailwind colors.
-
-### New API Route
-1. **Optional**: Create a shared interface in `shared/api.ts`:
-```typescript
-export interface MyRouteResponse {
-  message: string;
-  // Add other response properties here
-}
-```
-
-2. Create a new route handler in `server/routes/my-route.ts`:
-```typescript
-import { RequestHandler } from "express";
-import { MyRouteResponse } from "@shared/api"; // Optional: for type safety
-
-export const handleMyRoute: RequestHandler = (req, res) => {
-  const response: MyRouteResponse = {
-    message: 'Hello from my endpoint!'
-  };
-  res.json(response);
-};
-```
-
-3. Register the route in `server/index.ts`:
-```typescript
-import { handleMyRoute } from "./routes/my-route";
-
-// Add to the createServer function:
-app.get("/api/my-endpoint", handleMyRoute);
-```
-
-4. Use in React components with type safety:
-```typescript
-import { MyRouteResponse } from '@shared/api'; // Optional: for type safety
-
-const response = await fetch('/api/my-endpoint');
-const data: MyRouteResponse = await response.json();
-```
-
-### New Page Route
-1. Create component in `client/pages/MyPage.tsx`
-2. Add route in `client/App.tsx`:
-```typescript
-<Route path="/my-page" element={<MyPage />} />
-```
-
-## Production Deployment
-
-- **Standard**: `pnpm build`
-- **Binary**: Self-contained executables (Linux, macOS, Windows)
-- **Cloud Deployment**: Use either Netlify or Vercel via their MCP integrations for easy deployment. Both providers work well with this starter template.
-
-## Architecture Notes
-
-- Single-port development with Vite + Express integration
-- TypeScript throughout (client, server, shared)
-- Full hot reload for rapid development
-- Production-ready with multiple deployment options
-- Comprehensive UI component library included
-- Type-safe API communication via shared interfaces
+`docs/BUILDER_INTERFACE_BRIEF.md` specifies an original teal scientific interface inspired by NCBI's information clarity, not its branding. Preserve evidence boundaries and do not add fake counts, status badges, login controls, or confidence percentages.

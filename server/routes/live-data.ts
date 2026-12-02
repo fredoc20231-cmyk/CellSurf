@@ -1,6 +1,14 @@
 import { RequestHandler } from "express";
-import { searchUniProt, getUniProtEntry, isMembraneBound } from "../services/uniprot";
-import { getExpressionProfile, invalidateExpressionCache, type ExpressionProfile } from "../services/expression";
+import {
+  searchUniProt,
+  getUniProtEntry,
+  isMembraneBound,
+} from "../services/uniprot";
+import {
+  getExpressionProfile,
+  invalidateExpressionCache,
+  type ExpressionProfile,
+} from "../services/expression";
 import { synthesizeProteinInsights } from "../services/gemini";
 import { SURFACE_PROTEINS } from "./targets";
 
@@ -67,7 +75,9 @@ export const handleGetSynthesis: RequestHandler = async (req, res) => {
     const { geneId } = req.params;
 
     // Find target in database
-    const target = SURFACE_PROTEINS.find((t) => t.gene.toLowerCase() === (geneId as string).toLowerCase());
+    const target = SURFACE_PROTEINS.find(
+      (t) => t.gene.toLowerCase() === (geneId as string).toLowerCase(),
+    );
 
     if (!target) {
       return res.status(404).json({
@@ -86,7 +96,7 @@ export const handleGetSynthesis: RequestHandler = async (req, res) => {
       target.description,
       target.priorityScore,
       target.membraneEvidence,
-      expressionData
+      expressionData,
     );
 
     res.json({
@@ -94,7 +104,9 @@ export const handleGetSynthesis: RequestHandler = async (req, res) => {
       gene: target.gene,
       synthesis,
       timestamp: new Date().toISOString(),
-      source: process.env.GEMINI_API_KEY ? "Gemini AI" : "Template-based Analysis",
+      source: process.env.GEMINI_API_KEY
+        ? "Gemini AI"
+        : "Template-based Analysis",
     });
   } catch (error) {
     console.error("[API] Synthesis error:", error);
@@ -115,7 +127,9 @@ export const handleGetExpressionProfile: RequestHandler = async (req, res) => {
     const { geneId } = req.params;
 
     // Find target
-    const target = SURFACE_PROTEINS.find((t) => t.gene.toLowerCase() === (geneId as string).toLowerCase());
+    const target = SURFACE_PROTEINS.find(
+      (t) => t.gene.toLowerCase() === (geneId as string).toLowerCase(),
+    );
 
     if (!target) {
       return res.status(404).json({
@@ -149,6 +163,12 @@ export const handleGetExpressionProfile: RequestHandler = async (req, res) => {
 export const handleGetUniProtData: RequestHandler = async (req, res) => {
   try {
     const { geneId } = req.params;
+    if (typeof geneId !== "string" || !geneId.trim()) {
+      res
+        .status(400)
+        .json({ success: false, error: "A gene symbol is required" });
+      return;
+    }
 
     // Search UniProt
     const results = await searchUniProt(geneId, 5);
@@ -166,7 +186,9 @@ export const handleGetUniProtData: RequestHandler = async (req, res) => {
       results: results.map((entry) => ({
         accession: entry.primaryAccession,
         id: entry.uniProtkbId,
-        proteinName: entry.proteinDescription?.recommendedName?.fullName?.value || "Unknown",
+        proteinName:
+          entry.proteinDescription?.recommendedName?.fullName?.value ||
+          "Unknown",
         isMembraneBound: isMembraneBound(entry),
       })),
       total: results.length,

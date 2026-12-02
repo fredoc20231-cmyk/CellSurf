@@ -1,197 +1,167 @@
-import { ReactNode, useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { FormEvent, ReactNode, useEffect, useState } from "react";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
-  Beaker,
-  Menu,
-  X,
-  Home,
+  ArrowUpRight,
   Database,
-  BookOpen,
-  HelpCircle,
-  BarChart3,
-  RefreshCw,
-  CheckCircle,
-  Clock,
-  Network,
+  FlaskConical,
+  Menu,
+  Search,
+  X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-interface LayoutProps {
-  children: ReactNode;
-}
+const navigation = [
+  { label: "Marker records", href: "/database" },
+  { label: "Evidence workspace", href: "/evidence" },
+  { label: "Compare", href: "/compare" },
+  { label: "Methods & API", href: "/docs" },
+  { label: "Help", href: "/help" },
+];
 
-export function Layout({ children }: LayoutProps) {
-  const [sidebarOpen, setSidebarOpen] = useState(true);
-  const [isRefreshing, setIsRefreshing] = useState(false);
-  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
-  const [refreshStatus, setRefreshStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
-
-  const navItems = [
-    { label: "Home", href: "/", icon: Home },
-    { label: "Database", href: "/database", icon: Database },
-    { label: "Analysis", href: "/analysis", icon: BarChart3 },
-    { label: "Visualizations", href: "/visualizations", icon: Beaker },
-    { label: "Surface Explorer", href: "/surface-explorer", icon: Network },
-    { label: "Documentation", href: "/docs", icon: BookOpen },
-    { label: "Help", href: "/help", icon: HelpCircle },
-  ];
-
-  // Load last update time from localStorage
+export function Layout({ children }: { children: ReactNode }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const navigate = useNavigate();
+  const location = useLocation();
   useEffect(() => {
-    const stored = localStorage.getItem("lastDataRefresh");
-    if (stored) {
-      setLastUpdated(new Date(stored));
-    }
-  }, []);
+    setMenuOpen(false);
+    setQuery(new URLSearchParams(location.search).get("q") ?? "");
+  }, [location.pathname, location.search]);
 
-  // Handle data refresh
-  const handleRefreshData = async () => {
-    setRefreshStatus("loading");
-    setIsRefreshing(true);
-
-    try {
-      const response = await fetch("/api/refresh-data", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ genes: [] }),
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        setLastUpdated(new Date());
-        localStorage.setItem("lastDataRefresh", new Date().toISOString());
-        setRefreshStatus("success");
-
-        // Reset status after 2 seconds
-        setTimeout(() => setRefreshStatus("idle"), 2000);
-      } else {
-        setRefreshStatus("error");
-        setTimeout(() => setRefreshStatus("idle"), 2000);
-      }
-    } catch (error) {
-      console.error("Refresh error:", error);
-      setRefreshStatus("error");
-      setTimeout(() => setRefreshStatus("idle"), 2000);
-    } finally {
-      setIsRefreshing(false);
-    }
-  };
+  function search(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    navigate(
+      `/database${query.trim() ? `?q=${encodeURIComponent(query.trim())}` : ""}`,
+    );
+  }
 
   return (
-    <div className="min-h-screen bg-background">
-      {/* Top Navigation Bar */}
-      <header className="sticky top-0 z-40 border-b bg-background">
-        <div className="flex h-16 items-center justify-between px-4 md:px-6">
-          <div className="flex items-center gap-4">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setSidebarOpen(!sidebarOpen)}
-              className="lg:hidden"
-            >
-              {sidebarOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </Button>
-
-            <Link to="/" className="flex items-center gap-2 font-bold text-lg">
-              <Beaker className="h-5 w-5" />
-              <span className="hidden sm:inline">CellSurf</span>
-            </Link>
-          </div>
-
-          <div className="flex items-center gap-2">
-            {/* Live Status Indicator */}
-            <div className="hidden md:flex items-center gap-2 px-3 py-1 rounded-full bg-green-50 dark:bg-green-950 border border-green-200 dark:border-green-800">
-              <CheckCircle className="h-3 w-3 text-green-600" />
-              <span className="text-xs text-green-700 dark:text-green-300">Live Data</span>
-            </div>
-
-            {/* Refresh Button */}
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleRefreshData}
-              disabled={isRefreshing}
-              className={cn(
-                "gap-2",
-                refreshStatus === "success" && "bg-green-50 border-green-300",
-                refreshStatus === "error" && "bg-red-50 border-red-300"
-              )}
-            >
-              <RefreshCw className={cn("h-4 w-4", isRefreshing && "animate-spin")} />
-              <span className="hidden sm:inline">Refresh Public Data</span>
-            </Button>
-
-            {/* Last Updated Indicator */}
-            {lastUpdated && (
-              <div className="hidden lg:flex items-center gap-1 text-xs text-muted-foreground px-2">
-                <Clock className="h-3 w-3" />
-                <span>{lastUpdated.toLocaleTimeString()}</span>
-              </div>
-            )}
-
-            <Button variant="outline" size="sm" className="hidden sm:inline-flex">
-              Sign In
-            </Button>
-          </div>
+    <div className="min-h-screen bg-background text-foreground">
+      <a className="skip-link" href="#main-content">
+        Skip to main content
+      </a>
+      <div className="border-b border-slate-200 bg-slate-100 px-4 py-2 text-xs text-slate-600">
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2">
+          <span>CellSurf scientific reference · Research use only</span>
+          <span>
+            Bundled GTEx v8 RNA snapshot · Upstream authentication pending
+          </span>
         </div>
-      </header>
-
-      <div className="flex flex-1">
-        {/* Sidebar */}
-        <aside
-          className={cn(
-            "w-64 border-r bg-sidebar overflow-y-auto transition-all duration-200",
-            "fixed md:static inset-y-16 left-0 z-40",
-            sidebarOpen ? "translate-x-0 md:translate-x-0" : "-translate-x-full md:translate-x-0"
-          )}
+      </div>
+      <header className="border-b bg-white">
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-5 px-4 py-5 md:px-8">
+          <Link
+            to="/"
+            className="flex shrink-0 items-center gap-3"
+            aria-label="CellSurf home"
+          >
+            <span className="flex h-11 w-11 items-center justify-center rounded-md bg-primary text-white">
+              <FlaskConical className="h-6 w-6" aria-hidden="true" />
+            </span>
+            <span>
+              <span className="block text-2xl font-bold tracking-tight">
+                Cell<span className="text-primary">Surf</span>
+              </span>
+              <span className="block text-xs text-muted-foreground">
+                Cell-surface marker evidence
+              </span>
+            </span>
+          </Link>
+          <form
+            onSubmit={search}
+            role="search"
+            className="flex min-w-0 flex-1 items-center gap-2 md:ml-8"
+          >
+            <label htmlFor="global-search" className="sr-only">
+              Search bundled gene records
+            </label>
+            <div className="relative min-w-0 flex-1">
+              <Search
+                className="absolute left-3 top-3 h-4 w-4 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <input
+                id="global-search"
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Search gene symbol · e.g. FOLR1"
+                className="w-full rounded-md border bg-slate-50 py-2.5 pl-10 pr-3 text-sm"
+                maxLength={100}
+              />
+            </div>
+            <Button type="submit">Search</Button>
+          </form>
+          <Button
+            variant="outline"
+            size="icon"
+            className="md:hidden"
+            aria-label={menuOpen ? "Close navigation" : "Open navigation"}
+            aria-expanded={menuOpen}
+            aria-controls="primary-navigation"
+            onClick={() => setMenuOpen(!menuOpen)}
+          >
+            {menuOpen ? (
+              <X aria-hidden="true" className="h-5 w-5" />
+            ) : (
+              <Menu aria-hidden="true" className="h-5 w-5" />
+            )}
+          </Button>
+        </div>
+        <nav
+          id="primary-navigation"
+          aria-label="Primary"
+          className={cn("border-t bg-white", !menuOpen && "hidden md:block")}
         >
-          <nav className="space-y-2 p-4">
-            {navItems.map((item) => (
-              <Link
+          <div className="mx-auto flex max-w-[1440px] flex-col px-4 md:flex-row md:px-8">
+            {navigation.map((item) => (
+              <NavLink
                 key={item.href}
                 to={item.href}
-                className="block group rounded-lg px-3 py-2 text-sm transition-colors hover:bg-sidebar-accent active:bg-sidebar-accent"
-                onClick={() => setSidebarOpen(false)}
+                className={({ isActive }) =>
+                  cn(
+                    "border-b-2 border-transparent px-4 py-3 text-sm font-semibold transition-colors hover:bg-slate-50 hover:text-primary",
+                    isActive && "border-primary bg-teal-50 text-primary",
+                  )
+                }
               >
-                <div className="flex items-center gap-3">
-                  <item.icon className="h-5 w-5 transition-colors group-hover:text-sidebar-primary" />
-                  <span className="transition-colors group-hover:text-sidebar-primary">
-                    {item.label}
-                  </span>
-                </div>
-              </Link>
+                {item.label}
+              </NavLink>
             ))}
-          </nav>
-
-          {/* Sidebar footer - Database stats */}
-          <div className="border-t p-4">
-            <div className="space-y-3 text-sm">
-              <div>
-                <div className="text-xs font-semibold text-muted-foreground">Total Targets</div>
-                <div className="text-lg font-bold">10,245</div>
-              </div>
-              <div>
-                <div className="text-xs font-semibold text-muted-foreground">Druggable</div>
-                <div className="text-lg font-bold">3,182</div>
-              </div>
-            </div>
+            <a
+              href="https://github.com/fredoc20231-cmyk/CellSurf"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-1 px-4 py-3 text-sm text-muted-foreground md:ml-auto"
+            >
+              Source code{" "}
+              <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+            </a>
           </div>
-        </aside>
-
-        {/* Overlay - only shows on mobile when sidebar is open */}
-        {sidebarOpen && (
-          <div
-            className="fixed inset-0 z-30 bg-black/50 md:hidden"
-            onClick={() => setSidebarOpen(false)}
-          />
-        )}
-
-        {/* Main content */}
-        <main className="w-full flex-1">
-          {children}
-        </main>
-      </div>
+        </nav>
+      </header>
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="mx-auto w-full max-w-[1440px] px-4 py-7 md:px-8 md:py-9"
+      >
+        {children}
+      </main>
+      <footer className="mt-8 border-t bg-white px-4 py-6 text-xs text-muted-foreground md:px-8">
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3">
+          <p className="flex items-center gap-2">
+            <Database className="h-4 w-4" aria-hidden="true" /> RNA evidence is
+            not proof of surface accessibility or clinical suitability.
+          </p>
+          <Link
+            to="/docs"
+            className="text-primary underline underline-offset-4"
+          >
+            Data provenance and limitations
+          </Link>
+        </div>
+      </footer>
     </div>
   );
 }

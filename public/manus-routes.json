@@ -1,0 +1,17 @@
+{
+  "routes": [
+    { "path": "/", "title": "CellSurf marker records" },
+    { "path": "/database", "title": "Marker records" },
+    { "path": "/targets/:geneId", "title": "Gene evidence record" },
+    { "path": "/evidence", "title": "Local evidence workspace" },
+    { "path": "/compare", "title": "Compare gene evidence" },
+    { "path": "/analysis", "title": "Local cohort analysis" },
+    {
+      "path": "/visualizations",
+      "title": "Reference expression visualization"
+    },
+    { "path": "/surface-explorer", "title": "Surface evidence availability" },
+    { "path": "/docs", "title": "Methods and API" },
+    { "path": "/help", "title": "CellSurf help" }
+  ]
+}

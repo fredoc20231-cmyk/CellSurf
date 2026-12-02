@@ -1,40 +1,40 @@
-import path from "path";
-import { createServer } from "./index";
-import * as express from "express";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { createProductionServer } from "./production";
 
-const app = createServer();
-const port = process.env.PORT || 3000;
+const dirname = path.dirname(fileURLToPath(import.meta.url));
+const app = createProductionServer(path.join(dirname, "../spa"));
+const port = Number(process.env.PORT ?? "3000");
+if (!Number.isInteger(port) || port < 0 || port > 65535) {
+  throw new Error("PORT must be an integer between 0 and 65535");
+}
 
-// In production, serve the built SPA files
-const __dirname = import.meta.dirname;
-const distPath = path.join(__dirname, "../spa");
-
-// Serve static files
-app.use(express.static(distPath));
-
-// Handle React Router - serve index.html for all non-API routes
-app.get("*", (req, res) => {
-  // Don't serve index.html for API routes
-  if (req.path.startsWith("/api/") || req.path.startsWith("/health")) {
-    return res.status(404).json({ error: "API endpoint not found" });
-  }
-
-  res.sendFile(path.join(distPath, "index.html"));
+const server = app.listen(port, () => {
+  console.log(`CellSurf server listening on port ${port}`);
+});
+server.requestTimeout = 30_000;
+server.headersTimeout = 15_000;
+server.keepAliveTimeout = 5_000;
+server.on("error", (error: NodeJS.ErrnoException) => {
+  console.error("[Server] Could not start HTTP listener", { code: error.code });
+  process.exitCode = 1;
 });
 
-app.listen(port, () => {
-  console.log(`🚀 Fusion Starter server running on port ${port}`);
-  console.log(`📱 Frontend: http://localhost:${port}`);
-  console.log(`🔧 API: http://localhost:${port}/api`);
-});
-
-// Graceful shutdown
-process.on("SIGTERM", () => {
-  console.log("🛑 Received SIGTERM, shutting down gracefully");
-  process.exit(0);
-});
-
-process.on("SIGINT", () => {
-  console.log("🛑 Received SIGINT, shutting down gracefully");
-  process.exit(0);
-});
+let stopping = false;
+function shutdown() {
+  if (stopping) return;
+  stopping = true;
+  console.log("[Server] Draining HTTP connections");
+  const deadline = setTimeout(() => {
+    server.closeAllConnections();
+    process.exit(1);
+  }, 30_000);
+  deadline.unref();
+  server.close(() => {
+    clearTimeout(deadline);
+    process.exitCode = 0;
+  });
+  server.closeIdleConnections();
+}
+process.on("SIGTERM", shutdown);
+process.on("SIGINT", shutdown);

@@ -1,38 +1,67 @@
 import "./global.css";
-
-import { Toaster } from "@/components/ui/toaster";
+import { lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
-import { Toaster as Sonner } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import Evidence from "./pages/Evidence";
-import NotFound from "./pages/NotFound";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { Toaster } from "@/components/ui/toaster";
+import { Toaster as Sonner } from "@/components/ui/sonner";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 
+const Evidence = lazy(() => import("./pages/Evidence"));
+const NotFound = lazy(() => import("./pages/NotFound"));
+const ReferenceDatabase = lazy(() => import("./pages/ReferenceDatabase"));
+const ReferenceDetail = lazy(() => import("./pages/ReferenceDetail"));
+const ReferenceCompare = lazy(() => import("./pages/ReferenceCompare"));
+const ReferenceMethods = lazy(() => import("./pages/ReferenceMethods"));
+const ReferenceHelp = lazy(() => import("./pages/ReferenceHelp"));
 const queryClient = new QueryClient();
 
-const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Evidence />} />
-          <Route path="/evidence" element={<Evidence />} />
-          <Route path="/targets/:geneId" element={<Evidence />} />
-          <Route path="/database" element={<Evidence />} />
-          <Route path="/analysis" element={<Evidence />} />
-          <Route path="/visualizations" element={<Evidence />} />
-          <Route path="/surface-explorer" element={<Evidence />} />
-          <Route path="/docs" element={<Evidence />} />
-          <Route path="/help" element={<Evidence />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </BrowserRouter>
-    </TooltipProvider>
-  </QueryClientProvider>
+export const App = () => (
+  <ErrorBoundary>
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <Toaster />
+        <Sonner />
+        <BrowserRouter>
+          <Suspense
+            fallback={
+              <div
+                role="status"
+                className="p-8 text-center text-muted-foreground"
+              >
+                Loading CellSurf workspace…
+              </div>
+            }
+          >
+            <Routes>
+              <Route path="/" element={<ReferenceDatabase />} />
+              <Route path="/database" element={<ReferenceDatabase />} />
+              <Route path="/targets/:geneId" element={<ReferenceDetail />} />
+              <Route path="/evidence" element={<Evidence />} />
+              <Route path="/compare" element={<ReferenceCompare />} />
+              <Route
+                path="/analysis"
+                element={<Navigate to="/evidence#cohort-analysis" replace />}
+              />
+              <Route
+                path="/visualizations"
+                element={<Navigate to="/targets/FOLR1#expression" replace />}
+              />
+              <Route
+                path="/surface-explorer"
+                element={<Navigate to="/docs#future" replace />}
+              />
+              <Route path="/docs" element={<ReferenceMethods />} />
+              <Route path="/help" element={<ReferenceHelp />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </Suspense>
+        </BrowserRouter>
+      </TooltipProvider>
+    </QueryClientProvider>
+  </ErrorBoundary>
 );
 
-createRoot(document.getElementById("root")!).render(<App />);
+const root = document.getElementById("root");
+if (root) createRoot(root).render(<App />);

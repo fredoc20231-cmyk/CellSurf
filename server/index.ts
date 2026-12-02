@@ -1,60 +1,92 @@
 import "dotenv/config";
 import express from "express";
-import { evidenceCatalog, profile } from "../shared/evidence";
 import cors from "cors";
+import { evidenceCatalog, profile } from "../shared/evidence";
 import { handleDemo } from "./routes/demo";
-import { handleSearchTargets, handleGetTarget, handleListTargets } from "./routes/targets";
-import { handleRefreshData, handleGetSynthesis, handleGetExpressionProfile } from "./routes/live-data";
-import { handleContactSubmission } from "./routes/contact";
-import {
-  handleRecordSearch,
-  handleGetProteinInsights,
-  handleGetNovelPredictions,
-  handleGetLearningStats,
-} from "./routes/learning";
-import surfaceExplorerRouter from "./routes/surface-explorer";
+import { createContactHandler } from "./routes/contact";
+import { handleApiError } from "./api-error";
+
+export const API_BODY_LIMIT = "32kb";
 
 export function createServer() {
   const app = express();
+  const api = express.Router();
+  app.disable("x-powered-by");
 
-  // Middleware
-  app.use(cors());
-  app.use(express.json());
-  app.use(express.urlencoded({ extended: true }));
-
-  app.get("/api/evidence", (_req,res)=>{res.json(evidenceCatalog());});
-  app.get("/api/evidence/:gene", (req,res)=>{const p=profile(req.params.gene);res.status(p.status==="missing"?404:200).json(p);});
-  // Quarantine historical endpoints until biological evidence is validated.
-  app.use("/api", (req,res,next)=>{if (/^\/(targets|refresh-data|learning|surface-explorer)(\/|$)/.test(req.path)) {res.status(503).json({status:"unavailable",reason:"Legacy unvalidated analysis quarantined; use /api/evidence."});return;}next();});
-  // Example API routes
-  app.get("/api/ping", (_req, res) => {
-    const ping = process.env.PING_MESSAGE ?? "ping";
-    res.json({ message: ping });
+  api.use((_req, res, next) => {
+    res.set({
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff",
+    });
+    next();
   });
 
-  app.get("/api/demo", handleDemo);
+  // Historical modules are deliberately NOT imported or registered. Block all
+  // methods before parsing bodies, including case-insensitive and nested paths.
+  api.use(
+    ["/targets", "/refresh-data", "/learning", "/surface-explorer"],
+    (_req, res) => {
+      res.status(503).json({
+        status: "unavailable",
+        reason: "Legacy unvalidated analysis quarantined; use /api/evidence.",
+      });
+    },
+  );
 
-  // Cell Surface Drug Target Database API routes
-  app.get("/api/targets/search", handleSearchTargets);
-  app.get("/api/targets", handleListTargets);
-  app.get("/api/targets/:geneId", handleGetTarget);
+  api.use(cors());
+  api.use(
+    express.json({ limit: API_BODY_LIMIT, strict: true, inflate: false }),
+  );
+  api.use(
+    express.urlencoded({
+      extended: false,
+      limit: API_BODY_LIMIT,
+      parameterLimit: 20,
+      inflate: false,
+    }),
+  );
 
-  // Live Data Integration Routes
-  app.post("/api/refresh-data", handleRefreshData);
-  app.get("/api/targets/:geneId/synthesis", handleGetSynthesis);
-  app.get("/api/targets/:geneId/expression", handleGetExpressionProfile);
+  api.get("/health", (_req, res) => {
+    res.json({
+      status: "ok",
+      service: "cellsurf-evidence",
+      evidence: "bundled_reference",
+      legacyAnalysis: "quarantined",
+    });
+  });
 
-  // Contact & Support Routes
-  app.post("/api/contact", handleContactSubmission);
+  // Keep the public catalogue array and individual profile contracts unchanged.
+  api.get("/evidence", (_req, res) => {
+    res.json(evidenceCatalog());
+  });
+  api.get("/evidence/:gene", (req, res) => {
+    const gene = req.params.gene.trim().toUpperCase();
+    if (!/^[A-Z0-9_.-]{1,64}$/.test(gene)) {
+      res.status(400).json({
+        error:
+          "Gene must be a symbol of 1–64 letters, digits, dots, underscores or hyphens.",
+        code: "INVALID_GENE",
+      });
+      return;
+    }
+    const result = profile(gene);
+    res.status(result.status === "missing" ? 404 : 200).json(result);
+  });
 
-  // Advanced Learning & Insights Routes
-  app.post("/api/learning/record-search", handleRecordSearch);
-  app.get("/api/learning/insights", handleGetProteinInsights);
-  app.post("/api/learning/predictions", handleGetNovelPredictions);
-  app.get("/api/learning/stats", handleGetLearningStats);
+  api.get("/ping", (_req, res) => {
+    res.json({ message: process.env.PING_MESSAGE ?? "ping" });
+  });
+  api.get("/demo", handleDemo);
+  api.post("/contact", createContactHandler());
 
-  // Surface Protein Explorer Workflow Routes
-  app.use(surfaceExplorerRouter);
+  // Keep unknown APIs inside the API boundary in development, Node and Netlify.
+  api.use((_req, res) => {
+    res
+      .status(404)
+      .json({ error: "API endpoint not found", code: "API_NOT_FOUND" });
+  });
+  api.use(handleApiError);
+  app.use("/api", api);
 
   return app;
 }
