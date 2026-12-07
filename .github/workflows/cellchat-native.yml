@@ -1,0 +1,21 @@
+name: Native CellChat qualification
+on:
+  workflow_dispatch:
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: '4.4.3'
+          use-public-rspm: true
+      - name: Install system dependencies
+        run: sudo apt-get update && sudo apt-get install -y libcurl4-openssl-dev libssl-dev libxml2-dev libfontconfig1-dev libharfbuzz-dev libfribidi-dev libfreetype6-dev libpng-dev libtiff-dev libjpeg-dev libglpk-dev libhdf5-dev
+      - name: Install pinned upstream CellChat
+        run: Rscript integrations/cellchat/install.R
+      - name: Verify pinned package and parse runner
+        run: Rscript -e 'stopifnot(packageDescription("CellChat")$RemoteSha == "75253cd0c9e68410e6e721a6d3a0419a1d7e358f"); parse("integrations/cellchat/run.R"); sessionInfo()'
+      - name: Report qualification scope
+        run: echo "Package installation and runner syntax only; no experimental dataset was analyzed. This is not scientific validation."
