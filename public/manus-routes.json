@@ -47,6 +47,10 @@
     {
       "path": "/communication",
       "title": "CellChat & surface intelligence"
+    },
+    {
+      "path": "/communication/compare",
+      "title": "Communication condition comparison"
     }
   ]
 }
