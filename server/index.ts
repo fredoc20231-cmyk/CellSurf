@@ -55,6 +55,21 @@ export function createServer(options: CreateServerOptions = {}) {
     },
   );
 
+  // CORS preflight alone does not prevent simple cross-origin form POSTs.
+  // Check the browser's actual Origin before any state-changing API route.
+  api.use((req, res, next) => {
+    if (!["GET", "HEAD", "OPTIONS"].includes(req.method)) {
+      const origin = req.get("Origin");
+      const site = req.get("Sec-Fetch-Site");
+      if (site === "cross-site" || site === "same-site" ||
+          (origin !== undefined && origin !== `${req.protocol}://${req.get("Host")}`)) {
+        res.status(403).json({ error: "Cross-origin writes are not allowed", code: "ORIGIN_FORBIDDEN" });
+        return;
+      }
+    }
+    next();
+  });
+
   // Dedicated bounded, token-gated runner before the small global JSON parser.
   if (cellChat) {
     api.use("/cellchat", createCellChatRouter());

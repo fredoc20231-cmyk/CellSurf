@@ -3,11 +3,23 @@ library(jsonlite)
 library(CellChat)
 library(digest)
 project <- "https://api.figshare.com/v2/projects/157272/articles"
-articles <- fromJSON(project,simplifyVector=FALSE)
+articles <- list()
+for(page in seq_len(100)) {
+ batch <- fromJSON(paste0(project,"?page=",page,"&page_size=100"),simplifyVector=FALSE)
+ if(!length(batch)) break
+ articles <- c(articles,batch)
+ if(length(batch)<100) break
+ if(page==100) stop("Project pagination limit exceeded")
+}
+if(!length(articles)) stop("No public project articles returned")
+if(anyDuplicated(vapply(articles,function(a) as.character(a$id),character(1)))) stop("Duplicate project article IDs")
 matches <- list()
 for(a in articles){
  info <- fromJSON(paste0("https://api.figshare.com/v2/articles/",a$id),simplifyVector=FALSE)
- for(f in info$files) if(identical(f$name,"data_humanSkin_CellChat.rda")) matches[[length(matches)+1]] <- list(file=f,article=info$id,doi=info$doi)
+ for(f in info$files) {
+  message("Public project article ",info$id,": ",f$name)
+  if(identical(f$name,"data_humanSkin_CellChat.rda")) matches[[length(matches)+1]] <- list(file=f,article=info$id,doi=info$doi)
+ }
 }
 if(length(matches)!=1) stop("Exact public tutorial file not uniquely resolved")
 m <- matches[[1]]; url <- m$file$downloadUrl

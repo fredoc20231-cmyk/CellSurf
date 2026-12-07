@@ -288,6 +288,24 @@ describe("per-client contact limiting behind a proxy", () => {
 });
 
 describe("CORS is read-only", () => {
+  it("rejects simple cross-origin form submissions before contact delivery", async () => {
+    const { server, base } = await listen(createServer());
+    try {
+      const response = await fetch(`${base}/api/contact`, {
+        method: "POST",
+        headers: {
+          Origin: "https://example.invalid",
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+        body: "userName=Test&email=test%40example.invalid&comments=Hello",
+      });
+      expect(response.status).toBe(403);
+      expect((await response.json()).code).toBe("ORIGIN_FORBIDDEN");
+    } finally {
+      await close(server);
+    }
+  });
+
   it("lets other origins read public data but not POST", async () => {
     const { server, base } = await listen(createServer());
     try {
