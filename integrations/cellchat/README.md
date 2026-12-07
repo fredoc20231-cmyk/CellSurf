@@ -7,7 +7,7 @@ Install R and system dependencies for CellChat, then from repository root:
 Rscript integrations/cellchat/install.R
 Rscript integrations/cellchat/run.R input.json result.json
 ```
-Use the pinned upstream commit in install.R; R/OS dependencies are not fully container-locked. Record sessionInfo() and package versions for publication. Current support is non-spatial human or mouse expression; use upstream tools directly for spatial, multi-dataset and advanced comparisons not exposed here.
+Use the pinned upstream commit in install.R; R/OS dependencies are not fully container-locked. Record sessionInfo() and package versions for publication. Current support is non-spatial human or mouse expression; use upstream tools directly for spatial inference and native multi-dataset modelling not exposed here.
 
 Input JSON fields: species ("human" or "mouse"), minCells (integer 10–100), genes (unique official species gene symbols, in row order), cells (unique de-identified identifiers, in column order), groups (one label per cell), expression (array of rows of normalized nonnegative numeric gene expression, same order). Prepare normalized expression upstream, not raw counts. No cell identifiers or matrix values are in result exports. Limits: 2 million entries, 20,000 genes, 10,000 cells, 2–50 groups each meeting minCells. Dense matrix cap is deliberate. The app validates structure, not normalization or biological suitability. CellChatDB is selected by species, triMean, nboot=100, seed=2026, nominal p<0.05. Grouped cells are not independent donors. CellChat probabilities are inferred RNA-based communication, not binding affinity or demonstrated signalling.
  
@@ -16,3 +16,6 @@ Default disabled. For a trusted private Node deployment with R installed, set CE
  
 ## Results
 Open Communication from the research navigation. Import result.json, filter ligand/receptor, pathway and sender/receiver, inspect counts and pathway results, download filtered CSV or complete JSON. Human receptor lookup opens the existing CellSurf catalogue; absence does not establish absent protein. Complexes are not silently resolved to individual genes. Imported files are schema-checked but not authenticated. This integration is research-only. Do not infer membrane accessibility or efficacy from RNA.
+
+## Descriptive condition comparison
+Open `/communication/compare` and import two independent result envelopes. Exact species, package version, upstream commit, settings and group names must match; identical input hashes and duplicate edge keys are rejected. Shared interaction probability differences are B minus A; an edge missing from either thresholded report remains unreported, not zero. The CSV retains missingness. This is not a donor-level differential test or a substitute for CellChat multi-object inference. Ensure matching normalization and experimental design independently.
