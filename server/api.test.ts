@@ -361,3 +361,21 @@ describe("request safety and contact delivery", () => {
     }
   });
 });
+
+
+describe("CellChat runner boundary", () => {
+  it("reports unconfigured runtime without manufacturing output", async () => {
+    vi.stubEnv("CELLSURF_CELLCHAT_ENABLED", "0");
+    const status = await fetch(base + "/api/cellchat/status");
+    expect(await status.json()).toEqual({ configured: false, engine: "CellChat", runtimeVerified: false });
+    const response = await fetch(base + "/api/cellchat/run", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+    expect(response.status).toBe(503);
+    expect(await response.json()).not.toHaveProperty("edges");
+  });
+  it("rejects unauthorized runner requests before processing uploaded data", async () => {
+    vi.stubEnv("CELLSURF_CELLCHAT_ENABLED", "1");
+    vi.stubEnv("CELLSURF_CELLCHAT_TOKEN", "test-token-not-a-real-secret-0123456789");
+    const response = await fetch(base + "/api/cellchat/run", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{invalid" });
+    expect(response.status).toBe(401);
+  });
+});
