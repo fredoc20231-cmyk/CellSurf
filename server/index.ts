@@ -6,6 +6,7 @@ import { handleDemo } from "./routes/demo";
 import { createContactHandler } from "./routes/contact";
 import { handleApiError } from "./api-error";
 import { referenceRelease } from "./reference-release";
+import { createCellChatRouter } from "./routes/cellchat";
 
 export const API_BODY_LIMIT = "32kb";
 
@@ -34,6 +35,8 @@ export function createServer() {
     },
   );
 
+  // Dedicated bounded, token-gated runner before the small global JSON parser.
+  api.use("/cellchat", createCellChatRouter());
   api.use(cors());
   api.use(
     express.json({ limit: API_BODY_LIMIT, strict: true, inflate: false }),
