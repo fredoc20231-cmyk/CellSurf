@@ -1,6 +1,11 @@
 name: Native CellChat qualification
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'integrations/cellchat/**'
+      - '.github/workflows/cellchat-native.yml'
 jobs:
   qualify:
     runs-on: ubuntu-latest
