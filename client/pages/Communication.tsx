@@ -5,6 +5,7 @@ import { cellChatInput,cellChatResult,filterEdges,edgesCsv,type CellChatResult }
 const field="w-full rounded border border-slate-300 bg-white p-2 text-sm";
 const button="rounded bg-[#205493] px-4 py-2 font-semibold text-white disabled:opacity-50";
 const functions=[
+ ["Condition comparison","Compare two independently generated interaction results","/communication/compare"],
  ["CellChat inference","Run upstream ligand–receptor communication inference","run"],
  ["Ligand and receptor search","Search inferred ligand, receptor, interaction and pathway","results"],
  ["Sender / receiver network","Aggregate inferred interaction counts across cell groups","network"],
