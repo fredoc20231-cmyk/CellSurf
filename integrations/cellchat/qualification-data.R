@@ -1,0 +1,35 @@
+# Real public tutorial data only; fail closed if its exact source is unavailable.
+library(jsonlite)
+library(CellChat)
+library(digest)
+project <- "https://api.figshare.com/v2/projects/157272/articles"
+articles <- fromJSON(project,simplifyVector=FALSE)
+matches <- list()
+for(a in articles){
+ info <- fromJSON(paste0("https://api.figshare.com/v2/articles/",a$id),simplifyVector=FALSE)
+ for(f in info$files) if(identical(f$name,"data_humanSkin_CellChat.rda")) matches[[length(matches)+1]] <- list(file=f,article=info$id,doi=info$doi)
+}
+if(length(matches)!=1) stop("Exact public tutorial file not uniquely resolved")
+m <- matches[[1]]; url <- m$file$downloadUrl
+if(!grepl("^https://",url)) stop("Invalid source URL")
+download.file(url,"tutorial.rda",mode="wb",quiet=TRUE)
+if(is.null(m$file$computed_md5)||!identical(unname(tools::md5sum("tutorial.rda")),m$file$computed_md5)) stop("Source checksum not verified")
+env <- new.env(parent=emptyenv())
+load("tutorial.rda",envir=env)
+if(!exists("data_humanSkin",envir=env,inherits=FALSE)) stop("Unexpected tutorial schema")
+obj <- env$data_humanSkin; mat <- obj$data; meta <- obj$meta
+if(!all(c("condition","labels")%in%names(meta))||!all(colnames(mat)%in%rownames(meta))) stop("Invalid tutorial metadata")
+meta <- meta[colnames(mat),,drop=FALSE]
+eligible <- which(meta$condition=="LS" & !is.na(meta$labels))
+counts <- sort(table(meta$labels[eligible]),decreasing=TRUE)
+groups <- names(counts[counts>=30])[1:2]
+if(anyNA(groups)) stop("Insufficient tutorial group sizes")
+set.seed(2026)
+chosen <- unlist(lapply(groups,function(g) sample(eligible[meta$labels[eligible]==g],30)))
+mat <- mat[,chosen,drop=FALSE]
+mat <- mat[Matrix::rowSums(mat)>0,,drop=FALSE]
+if(nrow(mat)>20000||anyDuplicated(rownames(mat))||prod(dim(mat))>2000000) stop("Tutorial subset exceeds adapter bounds")
+mat <- as.matrix(mat)
+write_json(list(species="human",minCells=10,genes=as.list(rownames(mat)),cells=as.list(sprintf("cell_%03d",seq_len(ncol(mat)))),groups=as.list(as.character(meta$labels[chosen])),expression=lapply(seq_len(nrow(mat)),function(i) as.list(mat[i,]))),"qualification-input.json",auto_unbox=TRUE,digits=NA)
+write_json(list(project=project,article=m$article,doi=m$doi,sourceUrl=url,sourceSha256=digest(file="tutorial.rda",algo="sha256",serialize=FALSE),selection="LS, two largest groups with at least 30 cells, seeded 30/group, nonzero genes only",groups=groups,genes=nrow(mat),cells=ncol(mat)), "qualification-source.json",auto_unbox=TRUE,pretty=TRUE)
+unlink("tutorial.rda")
