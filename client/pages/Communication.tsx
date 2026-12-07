@@ -1,6 +1,7 @@
-import { useEffect,useMemo,useState } from "react";
+import { useEffect,useMemo,useState,useRef } from "react";
 import { Link } from "react-router-dom";
 import { Layout } from "@/components/Layout";
+import { CellChatInputPreparation } from "@/components/CellChatInputPreparation";
 import { cellChatInput,cellChatResult,filterEdges,edgesCsv,type CellChatResult } from "@shared/cellchat";
 const field="w-full rounded border border-slate-300 bg-white p-2 text-sm";
 const button="rounded bg-[#205493] px-4 py-2 font-semibold text-white disabled:opacity-50";
@@ -24,6 +25,7 @@ const functions=[
 function download(name:string,data:string,type:string){const url=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 export default function Communication(){
  const [search,setSearch]=useState(""),[query,setQuery]=useState(""),[source,setSource]=useState(""),[target,setTarget]=useState(""),[pathway,setPathway]=useState(""),[result,setResult]=useState<CellChatResult|null>(null),[input,setInput]=useState<unknown>(null),[token,setToken]=useState(""),[consent,setConsent]=useState(false),[status,setStatus]=useState(""),[busy,setBusy]=useState(false),[page,setPage]=useState(0);
+ const uploadRevision=useRef({input:0,result:0});
  const [configured,setConfigured]=useState<boolean|null>(null);
  useEffect(()=>{const controller=new AbortController();fetch("/api/cellchat/status",{signal:controller.signal}).then(async r=>{if(!r.ok)throw Error("Status unavailable");const x=await r.json();if(typeof x.configured!=="boolean")throw Error("Invalid status");setConfigured(x.configured);}).catch(()=>{if(!controller.signal.aborted)setConfigured(false);});return()=>controller.abort();},[]);
  const rows=useMemo(()=>result?filterEdges(result,query,source,target,pathway):[],[result,query,source,target,pathway]);
@@ -32,11 +34,11 @@ export default function Communication(){
  const paths=useMemo(()=>result?[...new Set(result.edges.map(x=>x.pathway_name))].sort():[],[result]);
  const clear=()=>{setQuery("");setSource("");setTarget("");setPathway("");setPage(0);};
  async function load(file:File|undefined,kind:"input"|"result"){
-  if(!file)return;setStatus("");if(kind==="input")setInput(null);else setResult(null);
-  try{if(file.size>32*1024*1024)throw Error("File exceeds 32 MB");const data=JSON.parse(await file.text());
+  const revision=++uploadRevision.current[kind];if(!file)return;setStatus("");if(kind==="input"){setInput(null);setConsent(false);}else setResult(null);
+  try{if(file.size>32*1024*1024)throw Error("File exceeds 32 MB");const data=JSON.parse(await file.text());if(revision!==uploadRevision.current[kind])return;
    if(kind==="input"){setInput(cellChatInput.parse(data));setStatus("Input syntax and dimensions validated; normalization remains user-declared.");}
    else{setResult(cellChatResult.parse(data));clear();setStatus("Imported result schema validated; origin and biological validity are not independently authenticated.");}
-  }catch{setStatus("File rejected: invalid JSON, schema or size. No result substituted.");}
+  }catch{if(revision!==uploadRevision.current[kind])return;setStatus("File rejected: invalid JSON, schema or size. No result substituted.");}
  }
  async function run(){if(!input||!consent||!token||busy||configured!==true)return;setBusy(true);setResult(null);setStatus("Running upstream CellChat; may take up to five minutes.");
   try{const response=await fetch("/api/cellchat/run",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify(input)});const data=await response.json();if(!response.ok)throw Error(typeof data.error==="string"?data.error:"Runner failed");setResult(cellChatResult.parse(data));clear();setStatus("CellChat returned a validated result envelope.");}
@@ -46,6 +48,7 @@ export default function Communication(){
  <header className="rounded-lg bg-[#112e51] p-6 text-white"><p className="text-xs uppercase tracking-widest text-slate-300">Research workspace / CellChat + CellSurf</p><h1 className="mt-2 text-3xl font-bold">Cell communication and surface evidence</h1><p className="mt-2 max-w-3xl">Infer communication from normalized single-cell RNA, inspect ligand–receptor and pathway results, and investigate independent surface-marker evidence. Inference is not observed physical binding or clinical validation.</p></header>
  <section className="rounded border p-4"><h2 className="text-xl font-bold">Function catalogue</h2><label className="block mt-2">Search all available workspaces<input className={field} value={search} onChange={e=>setSearch(e.target.value)} placeholder="e.g. ligand, pathway, cohort"/></label><div className="grid gap-2 mt-3 md:grid-cols-2">{functions.filter(f=>f.join(" ").toLowerCase().includes(search.toLowerCase())).map(([title,desc,href])=><div key={title} className="rounded border p-3">{href.startsWith("/")?<Link className="font-semibold text-primary underline" to={href}>{title}</Link>:<a className="font-semibold text-primary underline" href={"#"+href}>{title}</a>}<p className="text-sm text-muted-foreground">{desc}</p></div>)}</div></section>
  <section id="run" className="rounded border p-4 space-y-3"><h2 className="text-xl font-bold">Run CellChat or import results</h2><p>Use the upstream R runner with normalized gene-by-cell expression and corresponding group labels. Raw counts, spatial coordinates and unidentified normalization are not supported as validated inputs. Do not submit identifiable data.</p><a className="text-primary underline" href="https://github.com/fredoc20231-cmyk/CellSurf/blob/main/integrations/cellchat/README.md" target="_blank" rel="noreferrer">Input schema, installation and local execution instructions</a>
+ <CellChatInputPreparation disabled={busy} onPrepared={value=>{++uploadRevision.current.input;setInput(value);setConsent(false);}}/>
  <label className="block">Normalized expression JSON<input type="file" accept=".json" disabled={busy} onChange={e=>void load(e.target.files?.[0],"input")}/></label>
  <p role="status" className="text-sm font-medium">{configured===null?"Checking runner configuration…":configured?"Runner configured; native runtime not verified until execution.":"Server runner unavailable; local R execution and result import remain available."}</p>
  <label className="block">Configured runner token<input type="password" autoComplete="off" className={field} value={token} onChange={e=>setToken(e.target.value)} disabled={busy}/></label>
