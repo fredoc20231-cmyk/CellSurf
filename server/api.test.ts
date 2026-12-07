@@ -280,9 +280,34 @@ describe("request safety and contact delivery", () => {
     expect(calls).toHaveLength(0);
   });
 
+  it("never falls back to a built-in recipient when none is configured", async () => {
+    vi.stubEnv("RESEND_API_KEY", "synthetic-test-key");
+    vi.stubEnv("RESEND_FROM", "test@example.invalid");
+    vi.stubEnv("CONTACT_SUPPORT_EMAIL", "");
+    const calls = mockEmailProvider(200);
+    const response = await postContact(contact);
+    expect(response.status).toBe(503);
+    expect(await response.json()).toMatchObject({
+      code: "CONTACT_UNAVAILABLE",
+    });
+    // Nothing may be sent to any address when the recipient is unset.
+    expect(calls).toHaveLength(0);
+  });
+
+  it("rejects a malformed configured recipient instead of sending", async () => {
+    vi.stubEnv("RESEND_API_KEY", "synthetic-test-key");
+    vi.stubEnv("RESEND_FROM", "test@example.invalid");
+    vi.stubEnv("CONTACT_SUPPORT_EMAIL", "not-an-email");
+    const calls = mockEmailProvider(200);
+    const response = await postContact(contact);
+    expect(response.status).toBe(503);
+    expect(calls).toHaveLength(0);
+  });
+
   it("does not claim delivery on provider failure", async () => {
     vi.stubEnv("RESEND_API_KEY", "synthetic-test-key");
     vi.stubEnv("RESEND_FROM", "test@example.invalid");
+    vi.stubEnv("CONTACT_SUPPORT_EMAIL", "support@example.invalid");
     const calls = mockEmailProvider(500);
     const response = await postContact(contact);
     expect(response.status).toBe(502);
@@ -362,20 +387,34 @@ describe("request safety and contact delivery", () => {
   });
 });
 
-
 describe("CellChat runner boundary", () => {
   it("reports unconfigured runtime without manufacturing output", async () => {
     vi.stubEnv("CELLSURF_CELLCHAT_ENABLED", "0");
     const status = await fetch(base + "/api/cellchat/status");
-    expect(await status.json()).toEqual({ configured: false, engine: "CellChat", runtimeVerified: false });
-    const response = await fetch(base + "/api/cellchat/run", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+    expect(await status.json()).toEqual({
+      configured: false,
+      engine: "CellChat",
+      runtimeVerified: false,
+    });
+    const response = await fetch(base + "/api/cellchat/run", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: "{}",
+    });
     expect(response.status).toBe(503);
     expect(await response.json()).not.toHaveProperty("edges");
   });
   it("rejects unauthorized runner requests before processing uploaded data", async () => {
     vi.stubEnv("CELLSURF_CELLCHAT_ENABLED", "1");
-    vi.stubEnv("CELLSURF_CELLCHAT_TOKEN", "test-token-not-a-real-secret-0123456789");
-    const response = await fetch(base + "/api/cellchat/run", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{invalid" });
+    vi.stubEnv(
+      "CELLSURF_CELLCHAT_TOKEN",
+      "test-token-not-a-real-secret-0123456789",
+    );
+    const response = await fetch(base + "/api/cellchat/run", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: "{invalid",
+    });
     expect(response.status).toBe(401);
   });
 });

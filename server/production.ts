@@ -1,10 +1,12 @@
 import path from "node:path";
 import express from "express";
 import { createServer } from "./index";
+import { securityHeaders } from "./security";
 
 /** A separate factory allows production routing tests without starting a service. */
 export function createProductionServer(distPath: string) {
-  const app = createServer();
+  // Headers are registered first so they cover /api, static files and the SPA.
+  const app = createServer({ preRoutes: securityHeaders() });
   const spaPath = path.resolve(distPath);
   app.use(express.static(spaPath));
 

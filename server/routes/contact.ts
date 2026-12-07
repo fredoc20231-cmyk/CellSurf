@@ -27,12 +27,10 @@ export function createContactHandler(): RequestHandler {
       "application/x-www-form-urlencoded",
     ]);
     if (!contentType) {
-      res
-        .status(415)
-        .json({
-          error: "Use JSON or form-encoded contact data",
-          code: "UNSUPPORTED_MEDIA_TYPE",
-        });
+      res.status(415).json({
+        error: "Use JSON or form-encoded contact data",
+        code: "UNSUPPORTED_MEDIA_TYPE",
+      });
       return;
     }
 
@@ -47,9 +45,17 @@ export function createContactHandler(): RequestHandler {
     }
 
     // Memory-only storage and unimplemented SMTP must not masquerade as delivery.
+    // The recipient is deployment configuration, never a default baked into
+    // source: an unconfigured instance must not mail a particular person.
     const apiKey = process.env.RESEND_API_KEY;
     const from = process.env.RESEND_FROM;
-    if (!apiKey || !from) {
+    const recipient = z
+      .string()
+      .trim()
+      .max(254)
+      .email()
+      .safeParse(process.env.CONTACT_SUPPORT_EMAIL);
+    if (!apiKey || !from || !recipient.success) {
       res.status(503).json({
         error:
           "Support email delivery is not configured. Your message has not been sent or stored.",
@@ -109,7 +115,7 @@ export function createContactHandler(): RequestHandler {
         },
         body: JSON.stringify({
           from,
-          to: process.env.CONTACT_SUPPORT_EMAIL || "afadiel01@uchicago.edu",
+          to: recipient.data,
           reply_to: data.email,
           subject: `CellSurf Support Request from ${data.userName}`,
           text,
@@ -121,12 +127,10 @@ export function createContactHandler(): RequestHandler {
         console.warn("[Contact] Email provider rejected delivery", {
           status: response.status,
         });
-        res
-          .status(502)
-          .json({
-            error: "Email delivery failed. Your message has not been stored.",
-            code: "CONTACT_DELIVERY_FAILED",
-          });
+        res.status(502).json({
+          error: "Email delivery failed. Your message has not been stored.",
+          code: "CONTACT_DELIVERY_FAILED",
+        });
         return;
       }
       // No automatic email to an unverified recipient: this is not a mail relay.
@@ -137,13 +141,10 @@ export function createContactHandler(): RequestHandler {
       });
     } catch {
       console.warn("[Contact] Email provider request failed or timed out");
-      res
-        .status(502)
-        .json({
-          error:
-            "Email delivery could not be confirmed. Please try again later.",
-          code: "CONTACT_DELIVERY_FAILED",
-        });
+      res.status(502).json({
+        error: "Email delivery could not be confirmed. Please try again later.",
+        code: "CONTACT_DELIVERY_FAILED",
+      });
     }
   };
 }

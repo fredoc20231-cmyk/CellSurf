@@ -1,5 +1,5 @@
 import "dotenv/config";
-import express from "express";
+import express, { type RequestHandler } from "express";
 import cors from "cors";
 import { evidenceCatalog, profile } from "../shared/evidence";
 import { handleDemo } from "./routes/demo";
@@ -7,13 +7,33 @@ import { createContactHandler } from "./routes/contact";
 import { handleApiError } from "./api-error";
 import { referenceRelease } from "./reference-release";
 import { createCellChatRouter } from "./routes/cellchat";
+import { parseTrustProxy } from "./security";
 
 export const API_BODY_LIMIT = "32kb";
 
-export function createServer() {
+export interface CreateServerOptions {
+  /**
+   * Mount the CellChat runner route. It spawns a native R process, so it must
+   * only exist on a trusted long-running Node deployment. Serverless adapters
+   * pass `false`; the route then answers 503 regardless of environment
+   * variables, so a stray CELLSURF_CELLCHAT_ENABLED cannot enable it there.
+   */
+  cellChat?: boolean;
+  /** Middleware registered before every route (used for production headers). */
+  preRoutes?: RequestHandler;
+}
+
+export function createServer(options: CreateServerOptions = {}) {
+  const { cellChat = true, preRoutes } = options;
   const app = express();
   const api = express.Router();
   app.disable("x-powered-by");
+
+  // Per-client limits (e.g. /api/contact) need the real client address. Behind a
+  // reverse proxy every request otherwise appears to come from the proxy.
+  const trustProxy = parseTrustProxy(process.env.TRUST_PROXY);
+  if (trustProxy !== undefined) app.set("trust proxy", trustProxy);
+  if (preRoutes) app.use(preRoutes);
 
   api.use((_req, res, next) => {
     res.set({
@@ -36,8 +56,21 @@ export function createServer() {
   );
 
   // Dedicated bounded, token-gated runner before the small global JSON parser.
-  api.use("/cellchat", createCellChatRouter());
-  api.use(cors());
+  if (cellChat) {
+    api.use("/cellchat", createCellChatRouter());
+  } else {
+    api.use("/cellchat", (_req, res) => {
+      res.status(503).json({
+        error:
+          "CellChat runner is not available in this deployment. Use local R execution and import results.",
+        code: "CELLCHAT_UNAVAILABLE",
+      });
+    });
+  }
+  // Public reference data is read-only. Cross-origin browsers may only read it;
+  // state-changing methods (e.g. POST /contact) fail CORS preflight and stay
+  // same-origin only.
+  api.use(cors({ methods: ["GET", "HEAD"], maxAge: 600 }));
   api.use(
     express.json({ limit: API_BODY_LIMIT, strict: true, inflate: false }),
   );

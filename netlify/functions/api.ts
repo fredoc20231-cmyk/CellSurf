@@ -17,7 +17,7 @@ export function normalizeApiPath(path: string): string {
   return path;
 }
 
-export const handler = serverless(createServer(), {
+export const handler = serverless(createServer({ cellChat: false }), {
   request: (request: IncomingMessage) => {
     // serverless-http 3's plain-object, unreadable socket makes Express 5's
     // body-parser skip validation. A real, UNCONNECTED socket supplies the Node
