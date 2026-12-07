@@ -19,3 +19,6 @@ Open Communication from the research navigation. Import result.json, filter liga
 
 ## Descriptive condition comparison
 Open `/communication/compare` and import two independent result envelopes. Exact species, package version, upstream commit, settings and group names must match; identical input hashes and duplicate edge keys are rejected. Shared interaction probability differences are B minus A; an edge missing from either thresholded report remains unreported, not zero. The CSV retains missingness. This is not a donor-level differential test or a substitute for CellChat multi-object inference. Ensure matching normalization and experimental design independently.
+
+## Browser input preparation
+Use the TSV preparation controls in `/communication` to load a normalized gene-by-cell matrix and `cell`/`group` metadata. Metadata is aligned by exact cell ID, never row position; missing, duplicated, nonnumeric and oversized inputs are rejected. Data stays in browser memory until explicit authorized execution. Export the validated input JSON for local R execution. The native qualification workflow checks package installation and script syntax separately from scientific validation.
