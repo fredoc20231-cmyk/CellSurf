@@ -31,6 +31,7 @@ export const primaryNavigation = [
   { label: "Help", href: "/help", icon: CircleHelp },
 ];
 const researchNavigation = [
+  { label: "CellChat & surface intelligence", href: "/communication", icon: FlaskConical },
   { label: "Compare", href: "/compare", icon: GitCompareArrows },
   { label: "Data & quality", href: "/release", icon: ShieldCheck },
 ];
