@@ -24,6 +24,7 @@ const ReferenceSurfaceExplorer = lazy(
   () => import("./pages/ReferenceSurfaceExplorer"),
 );
 const Communication = lazy(() => import("./pages/Communication"));
+const CommunicationCompare = lazy(() => import("./pages/CommunicationCompare"));
 const queryClient = new QueryClient();
 
 export const App = () => (
@@ -49,6 +50,7 @@ export const App = () => (
               <Route path="/targets/:geneId" element={<ReferenceDetail />} />
               <Route path="/evidence" element={<Evidence />} />
               <Route path="/communication" element={<Communication />} />
+              <Route path="/communication/compare" element={<CommunicationCompare />} />
               <Route path="/compare" element={<ReferenceCompare />} />
               <Route path="/analysis" element={<Evidence title="Analysis" />} />
               <Route
