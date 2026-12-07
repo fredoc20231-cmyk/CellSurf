@@ -1,15 +1,52 @@
 {
   "routes": [
-    { "path": "/", "title": "Home" },
-    { "path": "/database", "title": "Database" },
-    { "path": "/targets/:geneId", "title": "Gene evidence record" },
-    { "path": "/evidence", "title": "Evidence workspace" },
-    { "path": "/compare", "title": "Compare gene evidence" },
-    { "path": "/analysis", "title": "Analysis" },
-    { "path": "/visualizations", "title": "Visualizations" },
-    { "path": "/surface-explorer", "title": "Surface Explorer" },
-    { "path": "/docs", "title": "Documentation" },
-    { "path": "/release", "title": "Reference release and quality" },
-    { "path": "/help", "title": "Help" }
+    {
+      "path": "/",
+      "title": "Home"
+    },
+    {
+      "path": "/database",
+      "title": "Database"
+    },
+    {
+      "path": "/targets/:geneId",
+      "title": "Gene evidence record"
+    },
+    {
+      "path": "/evidence",
+      "title": "Evidence workspace"
+    },
+    {
+      "path": "/compare",
+      "title": "Compare gene evidence"
+    },
+    {
+      "path": "/analysis",
+      "title": "Analysis"
+    },
+    {
+      "path": "/visualizations",
+      "title": "Visualizations"
+    },
+    {
+      "path": "/surface-explorer",
+      "title": "Surface Explorer"
+    },
+    {
+      "path": "/docs",
+      "title": "Documentation"
+    },
+    {
+      "path": "/release",
+      "title": "Reference release and quality"
+    },
+    {
+      "path": "/help",
+      "title": "Help"
+    },
+    {
+      "path": "/communication",
+      "title": "CellChat & surface intelligence"
+    }
   ]
 }
