@@ -70,3 +70,7 @@ Cell-type ontologies, protein isoform mapping, extracellular accessibility evide
 Use [the repository-specific interface brief](docs/BUILDER_INTERFACE_BRIEF.md) to improve the actual connected application. Preserve the original CellSurf identity and the distinction between implemented RNA evidence and future surface-marker validation. Do not copy NCBI branding, government banners, or unsupported claims.
 
 This change saves source code and a managed Preview checkpoint; publication is a separate action. A build, passing tests, or an API health response does not certify scientific validity or confirm a production deployment.
+
+## CellChat integration
+
+The `/communication` workspace provides a searchable function catalogue, native upstream CellChat R execution (optional, token-gated private Node deployment), browser-local result import, ligand/receptor/pathway filters, sender–receiver counts, and complete JSON/filtered CSV export. See [runner setup and limits](integrations/cellchat/README.md). The stock deployment does not include R; no simulated fallback. RNA inference is not observed binding or accessibility. Full runtime qualification requires installed R/CellChat and real de-identified data.
