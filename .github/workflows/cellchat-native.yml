@@ -21,6 +21,17 @@ jobs:
       - name: Install pinned upstream CellChat
         run: Rscript integrations/cellchat/install.R
       - name: Verify pinned package and parse runner
-        run: Rscript -e 'stopifnot(packageDescription("CellChat")$RemoteSha == "75253cd0c9e68410e6e721a6d3a0419a1d7e358f"); parse("integrations/cellchat/run.R"); sessionInfo()'
-      - name: Report qualification scope
-        run: echo "Package installation and runner syntax only; no experimental dataset was analyzed. This is not scientific validation."
+        run: Rscript -e 'stopifnot(packageDescription("CellChat")$CellSurfUpstreamSha == "75253cd0c9e68410e6e721a6d3a0419a1d7e358f"); parse("integrations/cellchat/run.R"); sessionInfo()'
+      - name: Retrieve and prepare public CellChat tutorial subset
+        run: Rscript integrations/cellchat/qualification-data.R
+      - name: Execute actual CellChat pipeline
+        run: Rscript integrations/cellchat/run.R qualification-input.json qualification-result.json
+      - name: Verify result receipt
+        run: Rscript -e 'x <- jsonlite::fromJSON("qualification-result.json"); stopifnot(x$engine=="CellChat", x$cells==60, x$inputSha256==digest::digest(file="qualification-input.json",algo="sha256",serialize=FALSE), x$remoteSha=="75253cd0c9e68410e6e721a6d3a0419a1d7e358f"); print(length(x$edges)); sessionInfo()'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-cellchat-receipt
+          path: |
+            qualification-source.json
+            qualification-result.json
+          if-no-files-found: error
