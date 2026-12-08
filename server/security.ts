@@ -105,3 +105,29 @@ export function parseTrustProxy(
   }
   return trimmed;
 }
+
+/** Reject cross-origin writes, including simple form submissions. A TLS proxy
+ * without configured trust may obscure the scheme; only browser same-origin
+ * fetch metadata permits that mismatch, never a different host or port. */
+export function isCrossOriginWrite(headers: {
+  origin?: string;
+  host?: string;
+  protocol?: string;
+  secFetchSite?: string;
+}): boolean {
+  const { origin, host, protocol, secFetchSite } = headers;
+  if (secFetchSite === "cross-site" || secFetchSite === "same-site") return true;
+  if (origin === undefined) return false;
+  if (!host || origin === "null") return true;
+  try {
+    const parsed = new URL(origin);
+    if (!["http:", "https:"].includes(parsed.protocol) ||
+        parsed.username || parsed.password || parsed.pathname !== "/" ||
+        parsed.search || parsed.hash ||
+        parsed.host.toLowerCase() !== host.toLowerCase()) return true;
+    return parsed.protocol !== protocol + ":" &&
+      !(protocol === "http" && parsed.protocol === "https:" && secFetchSite === "same-origin");
+  } catch {
+    return true;
+  }
+}

@@ -12,9 +12,10 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "npm run build:client && npm run build:server",
+    "build": "npm run build:client && npm run build:server && npm run build:precompress",
     "build:client": "vite build",
     "build:server": "vite build --config vite.config.server.ts",
+    "build:precompress": "tsx scripts/precompress.ts dist/spa",
     "start": "node dist/server/node-build.mjs",
     "test": "vitest --run",
     "format.fix": "prettier --write .",
@@ -23,6 +24,7 @@
     "check": "pnpm typecheck && pnpm test && pnpm validate:reference && pnpm build"
   },
   "dependencies": {
+    "compression": "^1.8.2",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^5.3.0",
@@ -60,6 +62,7 @@
     "@swc/core": "^1.16.22",
     "@tailwindcss/typography": "^0.5.20",
     "@tanstack/react-query": "^5.108.4",
+    "@types/compression": "^1.8.1",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/node": "^24.19.4",

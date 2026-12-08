@@ -21,7 +21,8 @@ cc <- createCellChat(object=mat,meta=meta,group.by="group")
 cc@DB <- if (req$species=="human") CellChatDB.human else CellChatDB.mouse
 cc <- subsetData(cc)
 if (nrow(cc@data.signaling)==0) stop("No signaling genes overlap CellChatDB")
-cc <- identifyOverExpressedGenes(cc)
+ # Use upstream standard Wilcoxon; the optional presto accelerator is not required.
+cc <- identifyOverExpressedGenes(cc, do.fast=FALSE)
 cc <- identifyOverExpressedInteractions(cc)
 cc <- computeCommunProb(cc,type="triMean",raw.use=TRUE,nboot=100,seed.use=2026)
 cc <- filterCommunication(cc,min.cells=req$minCells)

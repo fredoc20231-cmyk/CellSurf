@@ -51,6 +51,10 @@ JSON research reports include complete reference records, release identity, allo
 
 `server/index.ts` registers supported evidence, health, and configured contact APIs. `server/production.ts` provides tested Express 5 SPA/API/static handling. `server/node-build.ts` validates the production port and drains connections on shutdown. `netlify/functions/api.ts` applies the same server contracts to Netlify functions, with rewritten-path and malformed-body tests. `public/manus-routes.json` declares all page routes for managed Preview.
 
+## Deployment
+
+See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for the runbook: required environment (notably `TRUST_PROXY` behind a proxy), measured resource sizing, the CSP report-only rollout, health semantics and known limitations. `pnpm build` also precompresses static assets (brotli + gzip) so the server spends no request-time CPU on bundles.
+
 ## Configuration and security
 
 No environment file is required for public bundled-reference browsing or local cohort processing. Keep credentials out of Git and client code; `.env` and `.env.*` are ignored except `.env.example`. The existing `VITE_PUBLIC_BUILDER_KEY` is a client-public Builder configuration field, not a reason to put server credentials in it.

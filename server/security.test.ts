@@ -26,6 +26,7 @@ import { createProductionServer } from "./production";
 import { cellChatTimeoutMs } from "./routes/cellchat";
 import {
   CONTENT_SECURITY_POLICY,
+  isCrossOriginWrite,
   PERMISSIONS_POLICY,
   STRICT_TRANSPORT_SECURITY,
   parseTrustProxy,
@@ -177,6 +178,18 @@ describe("Content-Security-Policy invariants", () => {
     expect(value("X-Content-Type-Options")).toBe("nosniff");
     expect(value("Referrer-Policy")).toBe("no-referrer");
     expect(value("Cross-Origin-Opener-Policy")).toBe("same-origin");
+  });
+
+  it("caches hashed assets on Netlify exactly like the Node server", async () => {
+    const { IMMUTABLE_CACHE } = await import("./production");
+    const toml = await readFile(
+      path.join(__dirname, "..", "netlify.toml"),
+      "utf8",
+    );
+    const block = toml.match(
+      /for = "\/assets\/\*"\s+\[headers\.values\]\s+Cache-Control = "(.*)"/,
+    );
+    expect(block?.[1]).toBe(IMMUTABLE_CACHE);
   });
 });
 
@@ -464,4 +477,39 @@ describe("CellChat runner process control", () => {
     },
     20_000,
   );
+});
+
+describe("proxy-safe cross-origin writes", () => {
+  const host = "cellsurf.example";
+  it.each([
+    ["https://cellsurf.example", "http", "same-origin", false],
+    ["https://cellsurf.example", "https", undefined, false],
+    ["http://cellsurf.example", "http", undefined, false],
+    ["https://cellsurf.example", "http", undefined, true],
+    ["http://cellsurf.example", "https", "same-origin", true],
+    ["https://evil.example", "http", "same-origin", true],
+    ["https://cellsurf.example:8443", "https", undefined, true],
+    ["https://cellsurf.example", "https", "cross-site", true],
+    ["https://cellsurf.example", "https", "same-site", true],
+    ["null", "http", undefined, true],
+    ["not a URL", "https", undefined, true],
+    ["ftp://cellsurf.example", "https", undefined, true],
+    ["https://cellsurf.example/path", "https", undefined, true],
+    ["https://user@cellsurf.example", "https", undefined, true],
+    [undefined, "http", undefined, false],
+  ] as const)("origin %s protocol %s fetch site %s", (origin, protocol, secFetchSite, blocked) => {
+    expect(isCrossOriginWrite({origin, host, protocol, secFetchSite})).toBe(blocked);
+  });
+  it("allows a legitimate HTTPS contact POST through a TLS proxy", async () => {
+    vi.stubEnv("RESEND_API_KEY", "");
+    const {server, base} = await listen(createServer());
+    try {
+      const response = await fetch(base + "/api/contact", {
+        method: "POST",
+        headers: {"Content-Type": "application/json", Origin: base.replace("http:", "https:"), "Sec-Fetch-Site": "same-origin"},
+        body: JSON.stringify({userName:"a",email:"a@b.co",comments:"x"}),
+      });
+      expect(response.status).toBe(503);
+    } finally { await close(server); }
+  });
 });

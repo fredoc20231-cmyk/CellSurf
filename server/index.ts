@@ -7,7 +7,7 @@ import { createContactHandler } from "./routes/contact";
 import { handleApiError } from "./api-error";
 import { referenceRelease } from "./reference-release";
 import { createCellChatRouter } from "./routes/cellchat";
-import { parseTrustProxy } from "./security";
+import { isCrossOriginWrite, parseTrustProxy } from "./security";
 
 export const API_BODY_LIMIT = "32kb";
 
@@ -58,14 +58,15 @@ export function createServer(options: CreateServerOptions = {}) {
   // CORS preflight alone does not prevent simple cross-origin form POSTs.
   // Check the browser's actual Origin before any state-changing API route.
   api.use((req, res, next) => {
-    if (!["GET", "HEAD", "OPTIONS"].includes(req.method)) {
-      const origin = req.get("Origin");
-      const site = req.get("Sec-Fetch-Site");
-      if (site === "cross-site" || site === "same-site" ||
-          (origin !== undefined && origin !== `${req.protocol}://${req.get("Host")}`)) {
-        res.status(403).json({ error: "Cross-origin writes are not allowed", code: "ORIGIN_FORBIDDEN" });
-        return;
-      }
+    if (!["GET", "HEAD", "OPTIONS"].includes(req.method) &&
+        isCrossOriginWrite({
+          origin: req.get("Origin"),
+          host: req.get("Host"),
+          protocol: req.protocol,
+          secFetchSite: req.get("Sec-Fetch-Site"),
+        })) {
+      res.status(403).json({ error: "Cross-origin writes are not allowed", code: "ORIGIN_FORBIDDEN" });
+      return;
     }
     next();
   });
