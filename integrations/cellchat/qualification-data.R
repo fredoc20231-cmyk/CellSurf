@@ -22,10 +22,16 @@ for(a in articles){
  }
 }
 if(length(matches)!=1) stop("Exact public tutorial file not uniquely resolved")
-m <- matches[[1]]; url <- m$file$downloadUrl
-if(!grepl("^https://",url)) stop("Invalid source URL")
+m <- matches[[1]]
+if(!identical(as.character(m$article),"24470719")) stop("Unexpected tutorial article identity")
+url <- m$file[["download_url"]]
+if(!is.character(url)||length(url)!=1L||is.na(url)||!grepl("^https://",url)) stop("Missing or invalid Figshare download_url")
+if(!is.numeric(m$file$size)||length(m$file$size)!=1L||m$file$size<=0) stop("Missing source file size")
+options(timeout=600)
+message("Retrieving article ",m$article,", file ",m$file$id,", bytes ",m$file$size)
 download.file(url,"tutorial.rda",mode="wb",quiet=TRUE)
-if(is.null(m$file$computed_md5)||!identical(unname(tools::md5sum("tutorial.rda")),m$file$computed_md5)) stop("Source checksum not verified")
+if(!identical(as.numeric(file.info("tutorial.rda")$size),as.numeric(m$file$size))) stop("Source size mismatch")
+if(!is.character(m$file$computed_md5)||length(m$file$computed_md5)!=1L||!grepl("^[0-9a-fA-F]{32}$",m$file$computed_md5)||!identical(unname(tools::md5sum("tutorial.rda")),tolower(m$file$computed_md5))) stop("Source checksum not verified")
 env <- new.env(parent=emptyenv())
 load("tutorial.rda",envir=env)
 if(!exists("data_humanSkin",envir=env,inherits=FALSE)) stop("Unexpected tutorial schema")
@@ -43,5 +49,5 @@ mat <- mat[Matrix::rowSums(mat)>0,,drop=FALSE]
 if(nrow(mat)>20000||anyDuplicated(rownames(mat))||prod(dim(mat))>2000000) stop("Tutorial subset exceeds adapter bounds")
 mat <- as.matrix(mat)
 write_json(list(species="human",minCells=10,genes=as.list(rownames(mat)),cells=as.list(sprintf("cell_%03d",seq_len(ncol(mat)))),groups=as.list(as.character(meta$labels[chosen])),expression=lapply(seq_len(nrow(mat)),function(i) as.list(mat[i,]))),"qualification-input.json",auto_unbox=TRUE,digits=NA)
-write_json(list(project=project,article=m$article,doi=m$doi,sourceUrl=url,sourceSha256=digest(file="tutorial.rda",algo="sha256",serialize=FALSE),selection="LS, two largest groups with at least 30 cells, seeded 30/group, nonzero genes only",groups=groups,genes=nrow(mat),cells=ncol(mat)), "qualification-source.json",auto_unbox=TRUE,pretty=TRUE)
+write_json(list(project=project,article=m$article,doi=m$doi,sourceUrl=url,fileId=m$file$id,sourceBytes=m$file$size,sourceMd5=m$file$computed_md5,sourceSha256=digest(file="tutorial.rda",algo="sha256",serialize=FALSE),selection="LS, two largest groups with at least 30 cells, seeded 30/group, nonzero genes only",groups=groups,genes=nrow(mat),cells=ncol(mat)), "qualification-source.json",auto_unbox=TRUE,pretty=TRUE)
 unlink("tutorial.rda")
